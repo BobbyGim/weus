@@ -394,7 +394,7 @@ class GroupHeroButton extends StatelessWidget {
         foregroundColor: AppColors.ink,
         fixedSize: const Size(44, 44),
       ),
-      icon: Icon(icon, size: 22),
+      icon: Icon(icon, size: 24),
     );
   }
 }

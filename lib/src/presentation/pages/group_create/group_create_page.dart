@@ -43,8 +43,6 @@ class GroupCreatePage extends HookConsumerWidget {
                 icon: const Icon(LucideIcons.x),
                 onPressed: form.close,
               ),
-
-              const SizedBox(width: AppSpacing.xs),
             ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(3),

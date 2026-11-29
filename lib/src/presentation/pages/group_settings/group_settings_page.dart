@@ -1,4 +1,5 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/domain/domain.dart";
 import "package:weus/src/presentation/theme/theme.dart";
@@ -140,7 +141,11 @@ class GroupSettingsPage extends HookConsumerWidget {
           title: const Text("그룹 설정"),
           actions: [
             if (data.value?.detail.isOwner ?? false)
-              TextButton(onPressed: page.edit, child: const Text("수정")),
+              IconButton(
+                onPressed: page.edit,
+                tooltip: "그룹 수정",
+                icon: const Icon(LucideIcons.settings),
+              ),
           ],
         ),
         body: body,

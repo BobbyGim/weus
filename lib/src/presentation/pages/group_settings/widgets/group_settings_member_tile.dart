@@ -1,3 +1,4 @@
+import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/domain/domain.dart";
 import "package:weus/src/presentation/theme/theme.dart";
@@ -69,10 +70,11 @@ class GroupSettingsMemberTile extends StatelessWidget {
       ),
       trailing: onRemove == null
           ? null
-          : TextButton(
+          : IconButton(
               onPressed: onRemove,
-              style: TextButton.styleFrom(foregroundColor: scheme.error),
-              child: const Text("내보내기"),
+              tooltip: "내보내기",
+              color: scheme.error,
+              icon: const Icon(LucideIcons.userMinus),
             ),
     );
   }

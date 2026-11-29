@@ -159,6 +159,13 @@ ThemeData get appTheme => ThemeData(
       color: _scheme.onSurface,
       fontFamily: "Pretendard",
     ),
+    // 헤더 버튼을 그룹 홈 위 버튼(GroupHeroButton)과 같게: 24 아이콘(Material·Lucide
+    // 표준), 버튼 가운데가 가장자리에서 40 (16 여백 + 48 터치 영역의 절반).
+    // 왼쪽은 80 칸 가운데, 오른쪽은 16 여백.
+    leadingWidth: 80,
+    actionsPadding: const EdgeInsets.only(right: AppSpacing.lg),
+    iconTheme: IconThemeData(color: _scheme.onSurface, size: 24),
+    actionsIconTheme: IconThemeData(color: _scheme.onSurface, size: 24),
   ),
 
   // Primary blue = the one main action on a screen.
