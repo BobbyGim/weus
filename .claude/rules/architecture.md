@@ -106,5 +106,30 @@ return Column(
 ```
 
 - 함수 본문의 문장 사이, 그리고 `children:` / `items:` / `branches:`의 형제 위젯 사이에 적용한다.
-- 위젯 자신의 인자(`padding:`, `child:` …)는 빈 줄 없이 붙여 쓴다.
-- `dart format`을 돌려도 빈 줄은 그대로 유지된다.
+- **리스트 안의 여러 줄짜리 항목 사이**에도 빈 줄을 둔다. 위젯뿐 아니라 record, Map, 생성자 호출처럼 한 항목이 여러 줄이면 모두 해당된다 (`menus: [...]`, `routes: [...]` 등).
+- **함수·메서드·클래스 멤버·최상위 선언 사이**에도 빈 줄을 둔다.
+- 한 줄짜리 항목만 있는 짧은 리스트(`[1, 2, 3]`, `["a", "b"]`)는 붙여 쓴다.
+- 위젯 자신의 인자(`padding:`, `child:` …)와 record의 필드(`icon:`, `label:` …)는 빈 줄 없이 붙여 쓴다.
+- `dart format`을 돌려도 빈 줄은 그대로 유지된다. 반대로 format이 빈 줄을 넣어 주지도 않으니 직접 넣는다.
+
+```dart
+// 리스트 항목 사이
+menus: [
+  (
+    icon: LucideIcons600.search,
+    label: "그룹 찾기",
+    onTap: () => context.push("/group/explore"),
+  ),
+
+  (
+    icon: LucideIcons600.plus,
+    label: "그룹 만들기",
+    onTap: () => context.push("/group/new"),
+  ),
+],
+
+// 함수 사이
+void openSheet() { … }
+
+void closeSheet() { … }
+```
