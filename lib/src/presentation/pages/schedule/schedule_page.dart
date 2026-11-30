@@ -3,6 +3,7 @@ import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:table_calendar/table_calendar.dart";
 import "package:weus/src/presentation/theme/theme.dart";
+import "package:weus/src/presentation/widgets/widgets.dart";
 import "package:weus/src/utils/utils.dart";
 
 import "hooks/hooks.dart";
@@ -87,12 +88,16 @@ class SchedulePage extends HookConsumerWidget {
 
     return Stack(
       children: [
-        calendar,
+        AppEntrance(path: "/schedule", child: calendar),
 
         const Positioned(
           right: AppSpacing.lg,
           bottom: AppSpacing.lg,
-          child: ScheduleAddButton(),
+          child: AppEntrance(
+            path: "/schedule",
+            index: 1,
+            child: ScheduleAddButton(),
+          ),
         ),
       ],
     );

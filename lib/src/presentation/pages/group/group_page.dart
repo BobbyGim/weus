@@ -1,6 +1,7 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
+import "package:weus/src/domain/domain.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
 
@@ -42,12 +43,19 @@ class GroupPage extends HookConsumerWidget {
       ),
     );
 
+    Widget card(Group group) => GroupCard(
+      name: group.name,
+      description: group.description,
+      memberCount: group.memberCount,
+      onTap: () => page.openGroup(group.id),
+    );
+
     final body = switch (page.data.value) {
       (
         mine: (groups: [], hasMore: _, loadingMore: _, failed: _),
         requests: [],
       ) =>
-        fill(const GroupEmpty()),
+        fill(const AppEntrance(path: "/group", child: GroupEmpty())),
 
       (
         mine: (:final groups, :final hasMore, loadingMore: _, :final failed),
@@ -64,42 +72,53 @@ class GroupPage extends HookConsumerWidget {
               AppSpacing.lg + 56 + AppSpacing.lg,
             ),
             children: [
-              if (requests.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.sm),
+              if (requests.isNotEmpty)
+                AppEntrance(
+                  path: "/group",
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: AppSpacing.sm),
 
-                heading("승인 대기 중"),
+                      heading("승인 대기 중"),
 
-                const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(height: AppSpacing.sm),
 
-                for (final request in requests) ...[
-                  GroupRequestCard(
-                    request: request,
-                    onCancel: () => page.cancel(request),
+                      for (final request in requests) ...[
+                        GroupRequestCard(
+                          request: request,
+                          onCancel: () => page.cancel(request),
+                        ),
+
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                   ),
+                ),
 
-                  const SizedBox(height: AppSpacing.md),
-                ],
+              AppEntrance(
+                path: "/group",
+                index: requests.isNotEmpty ? 1 : 0,
+                child: heading(
+                  "내 그룹",
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        onPressed: page.openExplore,
+                        tooltip: "그룹 찾기",
+                        icon: const Icon(LucideIcons.search, size: 22),
+                      ),
 
-                const SizedBox(height: AppSpacing.md),
-              ],
-
-              heading(
-                "내 그룹",
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: page.openExplore,
-                      tooltip: "그룹 찾기",
-                      icon: const Icon(LucideIcons.search, size: 22),
-                    ),
-
-                    IconButton(
-                      onPressed: page.openJoin,
-                      tooltip: "코드로 참여",
-                      icon: const Icon(LucideIcons.ticket, size: 22),
-                    ),
-                  ],
+                      IconButton(
+                        onPressed: page.openJoin,
+                        tooltip: "코드로 참여",
+                        icon: const Icon(LucideIcons.ticket, size: 22),
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
@@ -115,13 +134,15 @@ class GroupPage extends HookConsumerWidget {
                   ),
                 ),
 
-              for (final group in groups) ...[
-                GroupCard(
-                  name: group.name,
-                  description: group.description,
-                  memberCount: group.memberCount,
-                  onTap: () => page.openGroup(group.id),
-                ),
+              // 첫 화면에 보이는 카드(앞 6개)만 하나씩 등장. 더 불러온 카드는 그냥 붙는다.
+              for (final (i, group) in groups.indexed) ...[
+                i < 6
+                    ? AppEntrance(
+                        path: "/group",
+                        index: (requests.isNotEmpty ? 2 : 1) + i,
+                        child: card(group),
+                      )
+                    : card(group),
 
                 const SizedBox(height: AppSpacing.md),
               ],
@@ -150,10 +171,14 @@ class GroupPage extends HookConsumerWidget {
           Positioned(
             right: AppSpacing.lg,
             bottom: AppSpacing.lg,
-            child: AppFab(
-              icon: LucideIcons.plus,
-              tooltip: "그룹 만들기",
-              onPressed: page.openCreate,
+            child: AppEntrance(
+              path: "/group",
+              index: 1,
+              child: AppFab(
+                icon: LucideIcons.plus,
+                tooltip: "그룹 만들기",
+                onPressed: page.openCreate,
+              ),
             ),
           ),
         ],

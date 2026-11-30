@@ -20,24 +20,28 @@ class HomePage extends HookWidget {
           children: [
             const SizedBox(height: 8),
 
-            const HomeBannerCarousel(),
+            const AppEntrance(path: "/", child: HomeBannerCarousel()),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.xl,
-                AppSpacing.lg,
-                AppSpacing.lg,
-              ),
-              child: HomeQuickMenu(
-                items: [
-                  for (final m in menus)
-                    HomeQuickMenuItem(
-                      icon: m.icon,
-                      label: m.label,
-                      onTap: m.onTap,
-                    ),
-                ],
+            AppEntrance(
+              path: "/",
+              index: 1,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                ),
+                child: HomeQuickMenu(
+                  items: [
+                    for (final m in menus)
+                      HomeQuickMenuItem(
+                        icon: m.icon,
+                        label: m.label,
+                        onTap: m.onTap,
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

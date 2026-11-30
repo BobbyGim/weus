@@ -2,6 +2,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
+import "package:weus/src/presentation/widgets/widgets.dart";
 
 import "hooks/hooks.dart";
 import "widgets/widgets.dart";
@@ -40,39 +41,57 @@ class MyPage extends HookConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         // 불러오는 동안은 빈 카드.
-        MyProfileCard(name: page.name, email: page.email, onTap: page.openInfo),
-
-        for (final s in _sections) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xs,
-              AppSpacing.xxl,
-              AppSpacing.xs,
-              AppSpacing.sm,
-            ),
-            child: Text(
-              s.title,
-              style: text.titleSmall!.copyWith(color: scheme.onSurfaceVariant),
-            ),
+        AppEntrance(
+          path: "/mypage",
+          child: MyProfileCard(
+            name: page.name,
+            email: page.email,
+            onTap: page.openInfo,
           ),
+        ),
 
-          Card(
-            clipBehavior: Clip.antiAlias,
+        // 섹션(제목 + 메뉴 카드)마다 하나씩 차례로 올라온다.
+        for (final (si, s) in _sections.indexed)
+          AppEntrance(
+            path: "/mypage",
+            index: si + 1,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, m) in s.menus.indexed) ...[
-                  if (i > 0) const Divider(),
-
-                  MyMenuTile(
-                    icon: m.icon,
-                    label: m.label,
-                    onTap: () => page.openMenu(m.path),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xs,
+                    AppSpacing.xxl,
+                    AppSpacing.xs,
+                    AppSpacing.sm,
                   ),
-                ],
+                  child: Text(
+                    s.title,
+                    style: text.titleSmall!.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    children: [
+                      for (final (i, m) in s.menus.indexed) ...[
+                        if (i > 0) const Divider(),
+
+                        MyMenuTile(
+                          icon: m.icon,
+                          label: m.label,
+                          onTap: () => page.openMenu(m.path),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ],
       ],
     );
   }
