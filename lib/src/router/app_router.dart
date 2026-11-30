@@ -56,7 +56,31 @@ GoRouter router(Ref ref) {
         ),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: "/", builder: (_, _) => const HomePage())],
+            routes: [
+              GoRoute(
+                path: "/",
+                builder: (_, _) => const HomePage(),
+                routes: [
+                  GoRoute(
+                    path: "qt/new",
+                    parentNavigatorKey: rootKey,
+                    pageBuilder: (_, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: const QtWritePage(),
+                    ),
+                  ),
+
+                  GoRoute(
+                    path: "pbs/new",
+                    parentNavigatorKey: rootKey,
+                    pageBuilder: (_, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: const PbsWritePage(),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
 
           StatefulShellBranch(
