@@ -22,7 +22,7 @@ paths:
 | 종류 | 예 | 여는 방법 | 닫으면 |
 |---|---|---|---|
 | 탭 | `/`, `/schedule`, `/group`, `/mypage` | 하단 탭 | - (탭마다 상태 유지, 탭을 누르면 맨 위로 스크롤) |
-| 탭 위 전체 화면 | `/mypage/info`, `/group/new`, `/group/join`, `/group/explore`, `/group/explore/:id`, `/group/:id`, `/group/:id/settings`, `/group/:id/post/new`, `/group/:id/post/:postId` | `context.go` (자기 탭 아래 라우트) | 그 탭으로 |
+| 탭 위 전체 화면 | `/mypage/info`, `/group/new`, `/group/join`, `/group/explore`, `/group/explore/:id`, `/group/:id`, `/group/:id/settings`, `/group/:id/post/new`, `/group/:id/post/:postId`, `/schedule/:id` (공동일정은 `?shared=1`) | `context.go` (자기 탭 아래 라우트) | 그 탭으로 |
 
 ## 규칙
 

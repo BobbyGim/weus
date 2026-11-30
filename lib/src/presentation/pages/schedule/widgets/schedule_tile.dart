@@ -62,7 +62,14 @@ class ScheduleTile extends StatelessWidget {
 
                           const SizedBox(width: AppSpacing.sm),
 
-                          Expanded(child: Text(title, style: text.titleMedium)),
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: text.titleMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
 
@@ -73,6 +80,8 @@ class ScheduleTile extends StatelessWidget {
                         style: text.bodyMedium!.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

@@ -7,7 +7,6 @@ import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/utils/utils.dart";
 
 import "hooks/hooks.dart";
-import "schedule_add_sheet.dart";
 import "schedule_tile.dart";
 
 /// Bottom sheet body, 70% of the screen: the day's date, then its schedules, or an
@@ -132,13 +131,7 @@ class ScheduleSheet extends HookConsumerWidget {
                                   onDelete: s.isShared
                                       ? null
                                       : () => sheet.onDelete(s),
-                                  // 공동일정은 읽기 전용이라 수정 시트를 열지 않는다.
-                                  onTap: s.isShared
-                                      ? null
-                                      : () => showScheduleAddSheet(
-                                          context,
-                                          schedule: s,
-                                        ),
+                                  onTap: () => sheet.onOpen(s),
                                 ),
                               ),
                           ],

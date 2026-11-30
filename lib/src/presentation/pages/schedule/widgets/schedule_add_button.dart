@@ -3,8 +3,6 @@ import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
 
-import "schedule_add_sheet.dart";
-
 /// Lucide pencil의 몸통 윤곽(24 격자). Lucide에는 채워진 아이콘이 없어서 속은
 /// 이 모양을 칠하고 그 위에 선 아이콘을 겹친다.
 const _pencilBody =

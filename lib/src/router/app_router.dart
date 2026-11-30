@@ -65,6 +65,22 @@ GoRouter router(Ref ref) {
                 path: "/schedule",
                 builder: (_, state) =>
                     SchedulePage(add: state.uri.queryParameters["add"] == "1"),
+                routes: [
+                  // 일정 상세. 공동일정은 내 일정과 id가 겹칠 수 있어 ?shared=1로 구분한다.
+                  GoRoute(
+                    path: ":id",
+                    parentNavigatorKey: rootKey,
+                    pageBuilder: (_, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: ScheduleDetailPage(
+                        // 숫자가 아니면 없는 일정으로 연다.
+                        scheduleId:
+                            int.tryParse(state.pathParameters["id"]!) ?? 0,
+                        shared: state.uri.queryParameters["shared"] == "1",
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
