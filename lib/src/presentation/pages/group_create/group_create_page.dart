@@ -37,14 +37,6 @@ class GroupCreatePage extends HookConsumerWidget {
               icon: const Icon(LucideIcons.chevronLeft),
               onPressed: form.close,
             ),
-            // 어느 단계에서든 바로 나가기.
-            actions: [
-              IconButton(
-                tooltip: "닫기",
-                icon: const Icon(LucideIcons.x),
-                onPressed: form.close,
-              ),
-            ],
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(3),
               child: TweenAnimationBuilder(
@@ -148,7 +140,7 @@ class GroupCreatePage extends HookConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      // 첫 단계에는 이전이 없다 (나가기는 위 닫기로).
+                      // 첫 단계에는 이전이 없다 (나가기는 헤더 뒤로).
                       if (form.step > 0) ...[
                         Expanded(
                           child: OutlinedButton(
