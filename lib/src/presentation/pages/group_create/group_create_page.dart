@@ -20,7 +20,7 @@ class GroupCreatePage extends HookConsumerWidget {
 
     final last = form.step == groupCreateSteps - 1;
 
-    // 뒤로가기(버튼·안드로이드 뒤로)는 이전 단계로, 첫 단계면 나가기 (iOS 스와이프는 꺼진다).
+    // 뒤로가기('이전' 버튼·안드로이드 뒤로)는 이전 단계로, 첫 단계면 나가기 (iOS 스와이프는 꺼진다).
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -31,10 +31,11 @@ class GroupCreatePage extends HookConsumerWidget {
         label: "그룹 만드는 중",
         child: Scaffold(
           appBar: AppBar(
+            // 헤더 뒤로는 단계와 상관없이 물어보고 나간다 (이전 단계는 아래 '이전' 버튼).
             leading: IconButton(
               tooltip: "뒤로",
               icon: const Icon(LucideIcons.chevronLeft),
-              onPressed: form.back,
+              onPressed: form.close,
             ),
             // 어느 단계에서든 바로 나가기.
             actions: [
@@ -145,9 +146,28 @@ class GroupCreatePage extends HookConsumerWidget {
                     AppSpacing.xl,
                     AppSpacing.lg,
                   ),
-                  child: FilledButton(
-                    onPressed: form.next,
-                    child: Text(last ? "그룹 만들기" : "다음"),
+                  child: Row(
+                    children: [
+                      // 첫 단계에는 이전이 없다 (나가기는 위 닫기로).
+                      if (form.step > 0) ...[
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: form.loading ? null : form.back,
+                            child: const Text("이전"),
+                          ),
+                        ),
+
+                        const SizedBox(width: AppSpacing.sm),
+                      ],
+
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton(
+                          onPressed: form.next,
+                          child: Text(last ? "그룹 만들기" : "다음"),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
