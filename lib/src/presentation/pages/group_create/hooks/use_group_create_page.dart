@@ -16,11 +16,8 @@ const groupCreateSteps = 3;
 /// 놓았을 때 이전 단계로 넘어가는 끌기 속도 (iOS 뒤로가기 끌기와 비슷하게).
 const _flingVelocity = 700.0;
 
-/// 첫 단계에서 이만큼 끌고 놓으면 나가기를 묻는다.
-const _closeDistance = 80.0;
-
-/// 첫 단계 끝에서 끌 때 화면이 따라오는 비율 (고무줄처럼 덜 움직인다).
-const _rubberBand = 0.3;
+/// 첫 단계에서 이만큼 끌면 화면을 움직이지 않고 바로 나가기를 묻는다.
+const _closeDistance = 40.0;
 
 /// 모임 만들기 폼. 세 단계를 [pages]로 넘기며 고른다 ([step]은 0부터).
 /// 카테고리는 1~3개 ([toggleCategory]는 3개를 넘게 고르려 하면 무시),
@@ -32,7 +29,7 @@ const _rubberBand = 0.3;
 /// [close]는 어느 단계에서든 만들던 내용이 사라진다고 먼저 묻고, 닫기로 하면
 /// 이전 페이지로 나간다.
 /// [edgeSwipe]는 iOS에서만 있다: 왼쪽 가장자리에서 끌면 이전 단계가 손가락을
-/// 따라 들어오고, 첫 단계에서 충분히 끌고 놓으면 [close]처럼 묻는다.
+/// 따라 들어오고, 첫 단계에서는 화면이 움직이지 않고 충분히 끌면 바로 [close]처럼 묻는다.
 /// 안드로이드는 시스템 뒤로가기가 [back]으로 온다.
 /// 만들면 스낵바를 띄우고 모임 탭으로, 실패하면 스낵바만.
 ({
@@ -166,17 +163,27 @@ useGroupCreatePage(WidgetRef ref) {
     curve: Curves.easeOutCubic,
   );
 
-  // 손가락을 따라 이전 단계 쪽으로만 움직인다. 첫 단계는 조금만 늘어난다.
+  // 손가락을 따라 이전 단계 쪽으로만 움직인다.
+  // 첫 단계는 화면을 움직이지 않고, 충분히 끌면 한 번만 바로 묻는다.
   void dragUpdate(DragUpdateDetails d) {
+    if (step.value == 0) {
+      if (pulled.value.isInfinite) return;
+
+      pulled.value = (pulled.value + d.delta.dx).clamp(0, double.infinity);
+
+      if (pulled.value > _closeDistance) {
+        // 이번 끌기에서는 다시 묻지 않도록 표시한다.
+        pulled.value = double.infinity;
+
+        close();
+      }
+
+      return;
+    }
+
     final width = pages.position.viewportDimension;
 
     final current = step.value * width;
-
-    if (step.value == 0) {
-      pulled.value = (pulled.value + d.delta.dx).clamp(0, double.infinity);
-
-      return pages.jumpTo(-pulled.value * _rubberBand);
-    }
 
     pages.jumpTo((pages.offset - d.delta.dx).clamp(current - width, current));
   }
@@ -185,13 +192,10 @@ useGroupCreatePage(WidgetRef ref) {
     final velocity = d.primaryVelocity ?? 0;
 
     if (step.value == 0) {
-      final far = pulled.value > _closeDistance || velocity > _flingVelocity;
+      // 짧게 튕긴 경우만 여기서 묻는다 (멀리 끈 경우는 이미 물었다).
+      if (pulled.value.isFinite && velocity > _flingVelocity) close();
 
       pulled.value = 0;
-
-      settle();
-
-      if (far) close();
 
       return;
     }
@@ -206,7 +210,11 @@ useGroupCreatePage(WidgetRef ref) {
   }
 
   void dragCancel() {
-    pulled.value = 0;
+    if (step.value == 0) {
+      pulled.value = 0;
+
+      return;
+    }
 
     settle();
   }
