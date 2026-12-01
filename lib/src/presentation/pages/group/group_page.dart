@@ -48,6 +48,8 @@ class GroupPage extends HookConsumerWidget {
       description: group.description,
       memberCount: group.memberCount,
       onTap: () => page.openGroup(group.id),
+      // 대기 중인 가입 신청 수 (모임장에게만 오고, 아니면 0이라 숨는다).
+      count: group.pendingRequestCount,
     );
 
     final body = switch (page.data.value) {

@@ -66,6 +66,8 @@ class GroupRepositoryImpl implements GroupRepository {
         description: row["description"] as String,
         categories: (row["categories"] as List).cast<String>(),
         memberCount: row["member_count"] as int,
+        // 마이그레이션 전 DB에는 이 컬럼이 없다.
+        pendingRequestCount: row["pending_request_count"] as int? ?? 0,
       ),
   ];
 

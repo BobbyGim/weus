@@ -3,12 +3,14 @@ typedef GroupCategory = ({String id, String name});
 
 /// 내가 속한 그룹(모임). [memberCount]는 멤버 수 (owner 포함).
 /// [categories]는 [GroupCategory.id] 목록.
+/// [pendingRequestCount]는 내가 owner일 때 대기 중인 가입 신청 수 (아니면 0).
 typedef Group = ({
   int id,
   String name,
   String description,
   List<String> categories,
   int memberCount,
+  int pendingRequestCount,
 });
 
 /// 그룹 멤버. 이름과 닉네임은 같은 그룹 멤버에게만 보인다.

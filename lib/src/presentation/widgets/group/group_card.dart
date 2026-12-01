@@ -14,6 +14,7 @@ class GroupCard extends StatelessWidget {
     required this.onTap,
     this.badge,
     this.badgeHighlighted = false,
+    this.count,
   });
 
   final String name;
@@ -28,6 +29,9 @@ class GroupCard extends StatelessWidget {
 
   /// true면 [badge]를 파란색으로 (참여 중), false면 회색 (신청 중).
   final bool badgeHighlighted;
+
+  /// 썸네일 왼쪽 위 빨간 숫자 배지. null이나 0이면 숨긴다.
+  final int? count;
 
   static const _thumbnailSize = 88.0;
 
@@ -51,9 +55,17 @@ class GroupCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Align(
+              Align(
                 alignment: Alignment.topCenter,
-                child: GroupThumbnail(size: _thumbnailSize),
+                child: Badge.count(
+                  count: count ?? 0,
+                  isLabelVisible: (count ?? 0) > 0,
+                  alignment: AlignmentDirectional.topStart,
+                  offset: const Offset(-6, -6),
+                  backgroundColor: AppColors.error,
+                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                  child: const GroupThumbnail(size: _thumbnailSize),
+                ),
               ),
 
               const SizedBox(width: AppSpacing.lg),

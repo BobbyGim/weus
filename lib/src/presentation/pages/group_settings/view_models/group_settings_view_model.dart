@@ -46,7 +46,8 @@ class GroupSettingsViewModel extends _$GroupSettingsViewModel {
   Future<void> reject(int requestId) async {
     await _repository.rejectJoinRequest(requestId);
 
-    ref.invalidateSelf();
+    // 모임 탭 카드의 가입 신청 수도 줄어든다.
+    _membersChanged();
   }
 
   Future<void> removeMember(String userId) async {
