@@ -1,5 +1,4 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
@@ -87,8 +86,12 @@ class SignUpPage extends HookConsumerWidget {
                             autofillHints: const [AutofillHints.email],
                             autocorrect: false,
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               hintText: "example@email.com",
+                              // 비어 있으면 빈 버튼 칸이 남지 않게 아예 뺀다.
+                              suffixIcon: form.email.text.isEmpty
+                                  ? null
+                                  : AppFieldSuffix(controller: form.email),
                             ),
                           ),
                         ),
@@ -104,16 +107,10 @@ class SignUpPage extends HookConsumerWidget {
                             textInputAction: TextInputAction.next,
                             decoration: InputDecoration(
                               hintText: "6자 이상",
-                              suffixIcon: IconButton(
-                                tooltip: form.obscure ? "비밀번호 보기" : "비밀번호 숨기기",
-                                onPressed: form.toggleObscure,
-                                icon: Icon(
-                                  form.obscure
-                                      ? LucideIcons.eye
-                                      : LucideIcons.eyeOff,
-                                  size: 20,
-                                  color: AppColors.gray400,
-                                ),
+                              suffixIcon: AppFieldSuffix(
+                                controller: form.password,
+                                obscure: form.obscure,
+                                onToggleObscure: form.toggleObscure,
                               ),
                             ),
                           ),
@@ -136,6 +133,11 @@ class SignUpPage extends HookConsumerWidget {
                               errorText: form.mismatch
                                   ? "비밀번호가 일치하지 않아요"
                                   : null,
+                              suffixIcon: AppFieldSuffix(
+                                controller: form.confirm,
+                                obscure: form.obscure,
+                                onToggleObscure: form.toggleObscure,
+                              ),
                             ),
                           ),
                         ),

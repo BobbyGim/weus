@@ -81,20 +81,33 @@ class SignInPage extends HookConsumerWidget {
                           autofillHints: const [AutofillHints.email],
                           autocorrect: false,
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(hintText: "이메일"),
+                          decoration: InputDecoration(
+                            hintText: "이메일",
+                            // 비어 있으면 빈 버튼 칸이 남지 않게 아예 뺀다.
+                            suffixIcon: form.email.text.isEmpty
+                                ? null
+                                : AppFieldSuffix(controller: form.email),
+                          ),
                         ),
 
                         const SizedBox(height: AppSpacing.md),
 
                         TextField(
                           controller: form.password,
-                          obscureText: true,
+                          obscureText: form.obscure,
                           autofillHints: const [AutofillHints.password],
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) {
                             if (form.canSubmit) form.submit();
                           },
-                          decoration: const InputDecoration(hintText: "비밀번호"),
+                          decoration: InputDecoration(
+                            hintText: "비밀번호",
+                            suffixIcon: AppFieldSuffix(
+                              controller: form.password,
+                              obscure: form.obscure,
+                              onToggleObscure: form.toggleObscure,
+                            ),
+                          ),
                         ),
 
                         const SizedBox(height: AppSpacing.xxl),

@@ -20,6 +20,8 @@ import "../view_models/view_models.dart";
 ({
   TextEditingController email,
   TextEditingController password,
+  bool obscure,
+  VoidCallback toggleObscure,
   bool loading,
   bool canSubmit,
   VoidCallback submit,
@@ -44,6 +46,8 @@ useSignInPage(WidgetRef ref) {
   final email = useTextEditingController();
 
   final password = useTextEditingController();
+
+  final obscure = useState(true);
 
   final taps = useRef(0);
 
@@ -98,6 +102,8 @@ useSignInPage(WidgetRef ref) {
   return (
     email: email,
     password: password,
+    obscure: obscure.value,
+    toggleObscure: () => obscure.value = !obscure.value,
     loading: loading,
     canSubmit: filled && !loading,
     submit: () => ref
