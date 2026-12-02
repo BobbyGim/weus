@@ -1,3 +1,4 @@
+export "devotion/devotion.dart";
 export "group/group.dart";
 export "group_create/group_create.dart";
 export "group_detail/group_detail.dart";

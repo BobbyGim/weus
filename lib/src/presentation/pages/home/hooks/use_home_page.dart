@@ -25,15 +25,15 @@ useHomePage() {
       ),
 
       (
-        icon: LucideIcons600.bookHeart,
+        icon: LucideIcons600.bookOpen,
         label: "QT",
-        onTap: () => context.go("/qt/new"),
+        onTap: () => context.go("/devotion"),
       ),
 
       (
-        icon: LucideIcons600.notebookPen,
+        icon: LucideIcons600.bookOpenText,
         label: "PBS",
-        onTap: () => context.go("/pbs/new"),
+        onTap: () => context.go("/devotion?tab=pbs"),
       ),
     ],
   );

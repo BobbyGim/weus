@@ -234,6 +234,18 @@ GoRouter router(Ref ref) {
             ],
           ),
 
+          // QT·PBS 목록. ?tab=pbs면 PBS 탭을 보여 준다.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: "/devotion",
+                builder: (_, state) => DevotionPage(
+                  pbs: state.uri.queryParameters["tab"] == "pbs",
+                ),
+              ),
+            ],
+          ),
+
           StatefulShellBranch(
             routes: [
               GoRoute(
