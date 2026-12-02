@@ -118,7 +118,13 @@ class GroupJoinPage extends HookConsumerWidget {
                       else
                         FilledButton(
                           onPressed: form.send,
-                          child: const Text("가입 신청"),
+                          child: Text(
+                            found.isMember
+                                ? "이미 참여한 그룹이에요"
+                                : found.isPending
+                                ? "가입 신청 대기 중이에요"
+                                : "가입 신청",
+                          ),
                         ),
                     ],
                   ),

@@ -11,7 +11,8 @@ import "../view_models/view_models.dart";
 /// 초대 코드로 참여. [input]은 코드 입력칸, [found]는 지금 입력한 코드로 찾은 그룹
 /// (코드를 바꾸면 null). [loading]은 찾거나 신청하는 동안 true.
 /// [find]는 8자리를 다 쳤고 요청 중이 아닐 때만, [send](가입 신청)는 요청 중이
-/// 아닐 때만 있다 (아니면 null, 버튼이 꺼진다). 신청하면 스낵바를 띄우고 닫는다.
+/// 아닐 때, 그리고 이미 가입·신청한 그룹이 아닐 때만 있다 (아니면 null, 버튼이 꺼진다).
+/// 신청하면 스낵바를 띄우고 닫는다.
 ({
   TextEditingController input,
   GroupPreview? found,
@@ -79,6 +80,9 @@ useGroupJoinPage(WidgetRef ref) {
     found: found,
     loading: loading,
     find: code.length == 8 && !loading ? () => viewModel.find(code) : null,
-    send: loading ? null : send,
+    // 이미 가입했거나 신청해 둔 그룹이면 다시 신청할 수 없다.
+    send: loading || found == null || found.isMember || found.isPending
+        ? null
+        : send,
   );
 }

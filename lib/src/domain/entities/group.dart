@@ -47,8 +47,14 @@ typedef GroupSearchResult = ({
   bool isPending,
 });
 
-/// 초대 코드로 미리 본 그룹.
-typedef GroupPreview = ({String name, String description, int memberCount});
+/// 초대 코드로 미리 본 그룹과 내 가입([isMember])·대기 중인 신청([isPending]) 여부.
+typedef GroupPreview = ({
+  String name,
+  String description,
+  int memberCount,
+  bool isMember,
+  bool isPending,
+});
 
 /// 내가 넣은, 대기 중인 가입 신청.
 typedef MyJoinRequest = ({int id, String groupName, DateTime createdAt});

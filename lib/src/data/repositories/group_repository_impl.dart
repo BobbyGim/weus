@@ -201,6 +201,8 @@ class GroupRepositoryImpl implements GroupRepository {
       name: row["name"] as String,
       description: row["description"] as String,
       memberCount: row["member_count"] as int,
+      isMember: row["is_member"] as bool,
+      isPending: row["is_pending"] as bool,
     );
   }
 
