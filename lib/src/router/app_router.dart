@@ -48,7 +48,14 @@ GoRouter router(Ref ref) {
         ],
       ),
 
-      // Tabs with header + bottom nav. indexedStack keeps each tab's state.
+      // 기도 시간 재기. 탭(셸) 밖의 전체 화면이라 push로 열고 닫으면 연 화면으로 돌아간다.
+      GoRoute(
+        path: "/prayer",
+        pageBuilder: (_, state) =>
+            CupertinoPage(key: state.pageKey, child: const PrayerPage()),
+      ),
+
+      // 하단 탭(헤더는 각 탭 화면 안의 AppHeader). indexedStack이라 탭마다 상태를 기억한다.
       StatefulShellRoute.indexedStack(
         pageBuilder: (_, state, shell) => NoTransitionPage(
           key: state.pageKey,

@@ -25,15 +25,15 @@ useHomePage() {
       ),
 
       (
-        icon: LucideIcons600.bookOpen,
-        label: "QT",
+        icon: LucideIcons600.bookOpenText,
+        label: "QT·PBS",
         onTap: () => context.go("/devotion"),
       ),
 
       (
-        icon: LucideIcons600.bookOpenText,
-        label: "PBS",
-        onTap: () => context.go("/devotion?tab=pbs"),
+        icon: LucideIcons600.handHeart,
+        label: "기도",
+        onTap: () => context.push("/prayer"),
       ),
     ],
   );
