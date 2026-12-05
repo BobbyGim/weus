@@ -8,7 +8,6 @@ import "package:flutter_dotenv/flutter_dotenv.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:intl/date_symbol_data_local.dart";
 import "package:material_ui/material_ui.dart";
-import "package:supabase_flutter/supabase_flutter.dart";
 import "package:weus/src/data/data.dart";
 import "package:weus/src/presentation/pages/pages.dart";
 import "package:weus/src/presentation/theme/theme.dart";
@@ -23,17 +22,20 @@ Future<void> bootstrap(String flavor) async {
 
   await dotenv.load(fileName: ".env.$flavor");
 
-  await Supabase.initialize(
-    url: dotenv.env["SUPABASE_URL"]!,
-    publishableKey: dotenv.env["SUPABASE_PUBLISHABLE_KEY"]!,
-  );
+  // 저장해 둔 로그인 세션을 읽어 와서, 첫 화면부터 로그인 여부를 안다.
+  final api = await ApiClient.open(dotenv.env["API_BASE_URL"]!);
 
   // Korean month/weekday names for DateFormat (the schedule calendar).
   await initializeDateFormatting("ko_KR");
 
   await _precacheImages();
 
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(
+    ProviderScope(
+      overrides: [apiClientProvider.overrideWithValue(api)],
+      child: const MyApp(),
+    ),
+  );
 }
 
 /// assets/image/ 아래 PNG를 네이티브 스플래시가 떠 있는 동안 미리 디코딩해 둔다.

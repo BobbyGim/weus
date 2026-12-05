@@ -23,6 +23,9 @@ typedef MyGroupsPage = ({
 /// 로그인·로그아웃하면 다시 불러온다.
 @Riverpod(keepAlive: true)
 class MyGroups extends _$MyGroups {
+  // 다음 페이지 커서. null이면 끝 (hasMore가 false).
+  String? _cursor;
+
   @override
   Future<MyGroupsPage> build() async {
     if (!await ref.watch(signedInProvider.future)) {
@@ -34,13 +37,15 @@ class MyGroups extends _$MyGroups {
       );
     }
 
-    final groups = await ref
+    final page = await ref
         .watch(groupRepositoryProvider)
         .fetchMine(limit: _pageSize);
 
+    _cursor = page.nextCursor;
+
     return (
-      groups: groups,
-      hasMore: groups.length == _pageSize,
+      groups: page.items,
+      hasMore: page.nextCursor != null,
       loadingMore: false,
       failed: false,
     );
@@ -62,13 +67,15 @@ class MyGroups extends _$MyGroups {
     try {
       final next = await ref
           .read(groupRepositoryProvider)
-          .fetchMine(afterId: current.groups.last.id, limit: _pageSize);
+          .fetchMine(cursor: _cursor, limit: _pageSize);
 
       if (!ref.mounted) return;
 
+      _cursor = next.nextCursor;
+
       state = AsyncData((
-        groups: [...current.groups, ...next],
-        hasMore: next.length == _pageSize,
+        groups: [...current.groups, ...next.items],
+        hasMore: next.nextCursor != null,
         loadingMore: false,
         failed: false,
       ));

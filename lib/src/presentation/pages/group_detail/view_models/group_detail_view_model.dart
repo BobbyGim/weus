@@ -16,20 +16,25 @@ typedef GroupHome = ({
   bool failed,
 });
 
-/// 요청 한 번(group_home)으로 불러온다. 멤버가 아니거나 없는 그룹이면
+/// 그룹 정보와 글 목록을 동시에 불러온다. 멤버가 아니거나 없는 그룹이면
 /// [GroupFailure], 그 밖의 실패는 네트워크 오류를 던진다.
 @riverpod
 class GroupDetailViewModel extends _$GroupDetailViewModel {
+  // 다음 페이지 커서. null이면 끝 (hasMore가 false).
+  String? _cursor;
+
   @override
   Future<GroupHome> build(int groupId) async {
     final (:header, :posts) = await ref
         .watch(groupRepositoryProvider)
         .fetchGroupHome(groupId, limit: _pageSize);
 
+    _cursor = posts.nextCursor;
+
     return (
       header: header!,
-      posts: posts,
-      hasMore: posts.length == _pageSize,
+      posts: posts.items,
+      hasMore: posts.nextCursor != null,
       loadingMore: false,
       failed: false,
     );
@@ -59,18 +64,16 @@ class GroupDetailViewModel extends _$GroupDetailViewModel {
     try {
       final (header: _, posts: next) = await ref
           .read(groupRepositoryProvider)
-          .fetchGroupHome(
-            groupId,
-            beforeId: current.posts.last.id,
-            limit: _pageSize,
-          );
+          .fetchGroupHome(groupId, cursor: _cursor, limit: _pageSize);
 
       if (!ref.mounted) return;
 
+      _cursor = next.nextCursor;
+
       state = AsyncData((
         header: current.header,
-        posts: [...current.posts, ...next],
-        hasMore: next.length == _pageSize,
+        posts: [...current.posts, ...next.items],
+        hasMore: next.nextCursor != null,
         loadingMore: false,
         failed: false,
       ));

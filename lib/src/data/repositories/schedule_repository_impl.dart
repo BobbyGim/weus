@@ -1,21 +1,20 @@
 import "package:drift/drift.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
-import "package:supabase_flutter/supabase_flutter.dart";
 
 import "package:weus/src/domain/domain.dart";
 
 import "../database/database.dart";
-import "../supabase/supabase.dart";
+import "../network/network.dart";
 
 part "schedule_repository_impl.g.dart";
 
-/// Schedules kept in the local database, plus the shared ones in Supabase.
+/// Schedules kept in the local database, plus the shared ones from the server.
 class ScheduleRepositoryImpl implements ScheduleRepository {
-  const ScheduleRepositoryImpl(this._db, this._supabase);
+  const ScheduleRepositoryImpl(this._db, this._api);
 
   final AppDatabase _db;
 
-  final SupabaseClient _supabase;
+  final ApiClient _api;
 
   @override
   Stream<List<Schedule>> watchAll() => _db
@@ -37,28 +36,21 @@ class ScheduleRepositoryImpl implements ScheduleRepository {
         ],
       );
 
-  // start_date·end_date는 date 컬럼이라 "2026-11-19"로 온다.
+  // GET /schedules는 로그인 없이 읽는다. startDate·endDate는 "2026-11-19"로 온다.
   @override
-  Future<List<Schedule>> fetchShared() async {
-    final rows = await _supabase
-        .from("schedules")
-        .select()
-        .isFilter("deleted_at", null);
-
-    return [
-      for (final row in rows)
-        (
-          id: row["id"] as int,
-          isShared: true,
-          title: row["title"] as String,
-          description: row["description"] as String,
-          start: _utcDate(row["start_date"] as String),
-          end: _utcDate(row["end_date"] as String),
-          createdAt: DateTime.parse(row["created_at"] as String),
-          updatedAt: DateTime.parse(row["updated_at"] as String),
-        ),
-    ];
-  }
+  Future<List<Schedule>> fetchShared() async => [
+    for (final row in await _api.get("/schedules") as List)
+      (
+        id: row["id"] as int,
+        isShared: true,
+        title: row["title"] as String,
+        description: row["description"] as String,
+        start: _utcDate(row["startDate"] as String),
+        end: _utcDate(row["endDate"] as String),
+        createdAt: DateTime.parse(row["createdAt"] as String),
+        updatedAt: DateTime.parse(row["updatedAt"] as String),
+      ),
+  ];
 
   @override
   Future<void> add(ScheduleDraft draft) {
@@ -127,5 +119,5 @@ DateTime _utcDate(String date) => DateTime.parse("${date}T00:00:00Z");
 @Riverpod(keepAlive: true)
 ScheduleRepository scheduleRepository(Ref ref) => ScheduleRepositoryImpl(
   ref.watch(appDatabaseProvider),
-  ref.watch(supabaseProvider),
+  ref.watch(apiClientProvider),
 );

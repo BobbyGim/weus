@@ -6,7 +6,7 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 
 import "../view_models/view_models.dart";
 
-/// 가입 폼. 이름·이메일이 있고 비밀번호가 6자 이상(Supabase 최소 길이)이면
+/// 가입 폼. 이름·이메일이 있고 비밀번호가 6자 이상(서버 최소 길이)이면
 /// 가입할 수 있다. 비밀번호 확인이 다르면 [mismatch]. 비밀번호는 가려진 채
 /// 시작하고 눈 버튼으로 두 칸 다 보이게 한다. 가입 중이 아니고 다 채우면
 /// [canSubmit], 가입이 실패하면 스낵바로 알린다.

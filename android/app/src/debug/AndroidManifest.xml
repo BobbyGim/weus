@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 개발 서버(http://localhost:4000)에 붙으려면 http를 열어 둔다. 릴리스에는 없다. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

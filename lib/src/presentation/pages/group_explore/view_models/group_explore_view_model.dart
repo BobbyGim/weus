@@ -14,6 +14,9 @@ const _pageSize = 20;
 /// [hasMore]: 더 불러올 게 남았는지. [loadingMore]·[failed]: 다음 페이지 상태.
 @riverpod
 class GroupExploreViewModel extends _$GroupExploreViewModel {
+  // 다음 페이지 커서. null이면 끝 (hasMore가 false).
+  String? _cursor;
+
   @override
   Future<
     ({
@@ -35,13 +38,15 @@ class GroupExploreViewModel extends _$GroupExploreViewModel {
 
     ref.onDispose(() => timer?.cancel());
 
-    final groups = await ref
+    final page = await ref
         .watch(groupRepositoryProvider)
         .search(query, category: category, limit: _pageSize);
 
+    _cursor = page.nextCursor;
+
     return (
-      groups: groups,
-      hasMore: groups.length == _pageSize,
+      groups: page.items,
+      hasMore: page.nextCursor != null,
       loadingMore: false,
       failed: false,
     );
@@ -70,20 +75,20 @@ class GroupExploreViewModel extends _$GroupExploreViewModel {
     try {
       final next = await ref
           .read(groupRepositoryProvider)
-          .search(
-            query,
-            category: category,
-            after: current.groups.last,
-            limit: _pageSize,
-          );
+          .search(query, category: category, cursor: _cursor, limit: _pageSize);
 
       if (!ref.mounted) return;
+
+      _cursor = next.nextCursor;
 
       final seen = {for (final g in current.groups) g.id};
 
       state = AsyncData((
-        groups: [...current.groups, ...next.where((g) => !seen.contains(g.id))],
-        hasMore: next.length == _pageSize,
+        groups: [
+          ...current.groups,
+          ...next.items.where((g) => !seen.contains(g.id)),
+        ],
+        hasMore: next.nextCursor != null,
         loadingMore: false,
         failed: false,
       ));

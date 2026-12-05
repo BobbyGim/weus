@@ -1,13 +1,13 @@
 import "../entities/entities.dart";
 
-/// 그룹 RPC가 거절한 요청은 [GroupFailure]로 던진다.
+/// 서버가 거절한 그룹 요청은 [GroupFailure]로 던진다.
 abstract interface class GroupRepository {
   /// 카테고리 목록, 보여주는 순서대로.
   Future<List<GroupCategory>> fetchCategories();
 
-  /// 내가 속한 그룹, 최근에 만든 것부터 [limit]개. 다음 페이지는 마지막으로 받은
-  /// 그룹의 id를 [afterId]로 넘긴다.
-  Future<List<Group>> fetchMine({int? afterId, required int limit});
+  /// 내가 속한 그룹, 최근에 만든 것부터 [limit]개. 다음 페이지는 직전 페이지의
+  /// nextCursor를 [cursor]로 넘긴다.
+  Future<CursorPage<Group>> fetchMine({String? cursor, required int limit});
 
   /// 내가 멤버가 아니거나 없는 그룹이면 [GroupFailure].
   Future<GroupDetail> fetchDetail(int groupId);
@@ -35,12 +35,12 @@ abstract interface class GroupRepository {
   Future<void> setPublic(int groupId, bool isPublic);
 
   /// 이름에 [query]가 들어간 공개 그룹 (빈 검색어면 전부, [category]가 있으면 그
-  /// 카테고리만), 인원 많은 순으로 [limit]개. 다음 페이지는 마지막으로 받은 그룹을
-  /// [after]로 넘긴다.
-  Future<List<GroupSearchResult>> search(
+  /// 카테고리만), 인원 많은 순으로 [limit]개. 다음 페이지는 직전 페이지의
+  /// nextCursor를 [cursor]로 넘긴다.
+  Future<CursorPage<GroupSearchResult>> search(
     String query, {
     String? category,
-    GroupSearchResult? after,
+    String? cursor,
     required int limit,
   });
 
@@ -77,14 +77,11 @@ abstract interface class GroupRepository {
   /// owner만. [userId]를 내보낸다.
   Future<void> removeMember(int groupId, String userId);
 
-  /// 그룹 홈 한 번에: 그룹 [header]와 게시글, 최근 글부터 [limit]개. 다음 페이지는
-  /// 마지막으로 받은 글의 id를 [beforeId]로 넘기고, 그때 [header]는 null.
+  /// 그룹 홈: 그룹 [header]와 게시글, 최근 글부터 [limit]개. 다음 페이지는 직전
+  /// 페이지의 nextCursor를 [cursor]로 넘기고, 그때 [header]는 null.
   /// 멤버가 아니면 [GroupFailure].
-  Future<({GroupHeader? header, List<GroupPostSummary> posts})> fetchGroupHome(
-    int groupId, {
-    int? beforeId,
-    required int limit,
-  });
+  Future<({GroupHeader? header, CursorPage<GroupPostSummary> posts})>
+  fetchGroupHome(int groupId, {String? cursor, required int limit});
 
   /// 글 하나. 삭제됐거나 없으면 null.
   Future<GroupPost?> fetchPost(int groupId, int postId);

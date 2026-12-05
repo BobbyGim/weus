@@ -1,26 +1,20 @@
 import "package:riverpod_annotation/riverpod_annotation.dart";
-import "package:supabase_flutter/supabase_flutter.dart";
 
 import "package:weus/src/domain/domain.dart";
 
-import "../supabase/supabase.dart";
+import "../network/network.dart";
 
 part "profile_repository_impl.g.dart";
 
-/// Supabase profiles 테이블. RLS로 본인 행만 읽힌다.
+/// GET /me/profile.
 class ProfileRepositoryImpl implements ProfileRepository {
-  const ProfileRepositoryImpl(this._supabase);
+  const ProfileRepositoryImpl(this._api);
 
-  final SupabaseClient _supabase;
+  final ApiClient _api;
 
-  // 로그인 안 했으면 라우터가 로그인 화면으로 보내서, 여기서는 항상 currentUser가 있다.
   @override
   Future<Profile> fetchMine() async {
-    final row = await _supabase
-        .from("profiles")
-        .select("name, email, nickname")
-        .eq("id", _supabase.auth.currentUser!.id)
-        .single();
+    final row = await _api.get("/me/profile") as Map<String, dynamic>;
 
     return (
       name: row["name"] as String,
@@ -32,4 +26,4 @@ class ProfileRepositoryImpl implements ProfileRepository {
 
 @Riverpod(keepAlive: true)
 ProfileRepository profileRepository(Ref ref) =>
-    ProfileRepositoryImpl(ref.watch(supabaseProvider));
+    ProfileRepositoryImpl(ref.watch(apiClientProvider));

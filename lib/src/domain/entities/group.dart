@@ -91,3 +91,6 @@ typedef GroupPost = ({
   String description,
   DateTime createdAt,
 });
+
+/// 무한 스크롤 한 묶음. [nextCursor]를 다음 요청에 넘기고, null이면 끝이다.
+typedef CursorPage<T> = ({List<T> items, String? nextCursor});
