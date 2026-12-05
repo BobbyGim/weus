@@ -52,6 +52,9 @@ class HomeBannerCarousel extends HookConsumerWidget {
                       imageUrl: b.imageUrl,
                       fit: BoxFit.cover,
                       width: .infinity,
+                      // 받아지면 서서히 나타나지 않고 바로 보인다.
+                      fadeInDuration: Duration.zero,
+                      fadeOutDuration: Duration.zero,
                       placeholder: (_, _) => placeholder,
                       errorWidget: (_, _, _) => placeholder,
                     ),
