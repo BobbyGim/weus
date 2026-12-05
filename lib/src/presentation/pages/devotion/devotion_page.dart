@@ -20,34 +20,87 @@ class DevotionPage extends HookWidget {
 
     return Stack(
       children: [
+        // 로고 헤더는 목록과 같이 올라가 사라지고, QT/PBS 탭 줄은 맨 위에 붙어 남는다.
         Positioned.fill(
-          child: Column(
-            children: [
-              TabBar(
-                controller: page.tabs,
-                // 눌러도 배경색이 바뀌지 않고, 밑줄은 탭 칸 너비만큼.
-                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-                splashFactory: NoSplash.splashFactory,
-                indicatorSize: TabBarIndicatorSize.tab,
-                tabs: const [
-                  Tab(text: "QT"),
+          child: NestedScrollView(
+            headerSliverBuilder: (context, _) => [
+              const SliverToBoxAdapter(child: AppHeader()),
 
-                  Tab(text: "PBS"),
-                ],
-              ),
+              // 붙어 남는 탭 줄만큼 아래 목록이 밀리게 (SliverOverlapInjector와 짝).
+              SliverOverlapAbsorber(
+                handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                  context,
+                ),
+                sliver: SliverAppBar(
+                  pinned: true,
+                  primary: false,
+                  automaticallyImplyLeading: false,
+                  toolbarHeight: 0,
+                  bottom: TabBar(
+                    controller: page.tabs,
+                    // 눌러도 배경색이 바뀌지 않고, 밑줄은 탭 칸 너비만큼.
+                    overlayColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
+                    splashFactory: NoSplash.splashFactory,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    tabs: const [
+                      Tab(text: "QT"),
 
-              // shortcut: 저장소(테이블·repository)가 아직 없어 빈 화면만 보인다, 저장을 만들면 VM으로 목록을 불러온다
-              Expanded(
-                child: TabBarView(
-                  controller: page.tabs,
-                  children: const [
-                    DevotionEmpty(label: "QT", icon: LucideIcons.bookOpen),
-
-                    DevotionEmpty(label: "PBS", icon: LucideIcons.bookOpenText),
-                  ],
+                      Tab(text: "PBS"),
+                    ],
+                  ),
                 ),
               ),
             ],
+            body: TabBarView(
+              controller: page.tabs,
+              children: [
+                page.qts.isEmpty
+                    ? const DevotionEmpty(
+                        label: "QT",
+                        icon: LucideIcons.bookOpen,
+                      )
+                    : Builder(
+                        builder: (context) => CustomScrollView(
+                          slivers: [
+                            SliverOverlapInjector(
+                              handle:
+                                  NestedScrollView.sliverOverlapAbsorberHandleFor(
+                                    context,
+                                  ),
+                            ),
+
+                            SliverPadding(
+                              // 마지막 카드가 + 버튼에 가리지 않게 아래를 띄운다.
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.lg,
+                                AppSpacing.lg,
+                                AppSpacing.lg,
+                                AppSpacing.lg + 56 + AppSpacing.lg,
+                              ),
+                              sliver: SliverList.separated(
+                                itemCount: page.qts.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: AppSpacing.md),
+                                itemBuilder: (_, i) => DevotionCard(
+                                  passage: page.qts[i].passage,
+                                  date: page.qts[i].date,
+                                  preview: page.qts[i].meditation,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                // shortcut: PBS 저장소가 아직 없어 빈 화면만 보인다, 저장을 만들면 VM으로 목록을 불러온다
+                const DevotionEmpty(
+                  label: "PBS",
+                  icon: LucideIcons.bookOpenText,
+                ),
+              ],
+            ),
           ),
         ),
 
