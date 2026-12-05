@@ -15,7 +15,7 @@ class AppShell extends ConsumerWidget {
     (label: "홈", icon: LucideIcons.house, path: "/"),
     (label: "일정", icon: LucideIcons.calendarDays, path: "/schedule"),
     (label: "그룹", icon: LucideIcons.users, path: "/group"),
-    (label: "QT·PBS", icon: LucideIcons.bookOpen, path: "/devotion"),
+    (label: "QT·PBS", icon: LucideIcons.bookOpenText, path: "/devotion"),
     (label: "마이페이지", icon: LucideIcons.user, path: "/mypage"),
   ];
 
