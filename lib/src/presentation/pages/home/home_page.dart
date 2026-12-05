@@ -18,6 +18,8 @@ class HomePage extends HookWidget {
         path: "/",
         child: ListView(
           children: [
+            const AppHeader(),
+
             const SizedBox(height: 8),
 
             const AppEntrance(path: "/", child: HomeBannerCarousel()),

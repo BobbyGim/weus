@@ -38,8 +38,19 @@ class MyPage extends HookConsumerWidget {
     final text = Theme.of(context).textTheme;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      // 화면에 다 들어가면 스크롤·바운스 없이 고정. 글자를 키우거나 작은 화면에서 넘칠 때만 스크롤.
+      physics: const ClampingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
       children: [
+        const AppHeader(inset: false),
+
+        const SizedBox(height: AppSpacing.lg),
+
         // 불러오는 동안은 빈 카드.
         AppEntrance(
           path: "/mypage",

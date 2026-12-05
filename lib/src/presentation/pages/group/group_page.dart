@@ -22,9 +22,13 @@ class GroupPage extends HookConsumerWidget {
 
     final text = Theme.of(context).textTheme;
 
-    // 빈 화면·실패 안내를 화면 가운데에 (키보드·작은 화면이면 스크롤).
+    // 빈 화면·실패 안내·로딩을 헤더 아래 남는 곳 가운데에 (키보드·작은 화면이면 스크롤).
     Widget fill(Widget child) => CustomScrollView(
-      slivers: [SliverFillRemaining(hasScrollBody: false, child: child)],
+      slivers: [
+        const SliverToBoxAdapter(child: AppHeader()),
+
+        SliverFillRemaining(hasScrollBody: false, child: child),
+      ],
     );
 
     Widget heading(String label, {Widget? trailing}) => Padding(
@@ -69,11 +73,15 @@ class GroupPage extends HookConsumerWidget {
             // 마지막 카드가 + 버튼에 가리지 않게 아래를 띄운다.
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              AppSpacing.sm,
+              0,
               AppSpacing.lg,
               AppSpacing.lg + 56 + AppSpacing.lg,
             ),
             children: [
+              const AppHeader(inset: false),
+
+              const SizedBox(height: AppSpacing.sm),
+
               if (requests.isNotEmpty)
                 AppEntrance(
                   path: "/group",
@@ -161,7 +169,7 @@ class GroupPage extends HookConsumerWidget {
         ),
       ),
 
-      null => const Center(child: CircularProgressIndicator()),
+      null => fill(const Center(child: CircularProgressIndicator())),
     };
 
     return TabScrollReset(

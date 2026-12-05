@@ -5,7 +5,7 @@ import "package:material_ui/material_ui.dart";
 
 import "tab_scroll_reset.dart";
 
-/// Header + bottom nav around the tab branches of the shell route in router.dart.
+/// 셸 라우트의 탭들을 감싸는 하단 탭. 로고 헤더는 각 탭 화면 맨 위의 AppHeader.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
@@ -22,11 +22,8 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        title: Image.asset("assets/image/header_logo.png", height: 28),
-      ),
-      body: shell,
+      // 헤더는 고정하지 않고 각 탭 화면 맨 위에 둔다 (AppHeader). 상태 표시줄 아래부터 그린다.
+      body: SafeArea(bottom: false, child: shell),
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
         // Re-tapping the current tab pops it back to its root. 어느 탭이든 누르면

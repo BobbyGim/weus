@@ -19,8 +19,15 @@ class SchedulePage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final schedule = useSchedulePage(ref, add: add);
 
+    // 달력은 화면을 꽉 채워 스크롤이 없으니 헤더는 맨 위에 그냥 둔다.
     if (schedule.loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Column(
+        children: [
+          AppHeader(),
+
+          Expanded(child: Center(child: CircularProgressIndicator())),
+        ],
+      );
     }
 
     final scheme = Theme.of(context).colorScheme;
@@ -86,17 +93,25 @@ class SchedulePage extends HookConsumerWidget {
       ),
     );
 
-    return Stack(
+    return Column(
       children: [
-        AppEntrance(path: "/schedule", child: calendar),
+        const AppHeader(),
 
-        const Positioned(
-          right: AppSpacing.lg,
-          bottom: AppSpacing.lg,
-          child: AppEntrance(
-            path: "/schedule",
-            index: 1,
-            child: ScheduleAddButton(),
+        Expanded(
+          child: Stack(
+            children: [
+              AppEntrance(path: "/schedule", child: calendar),
+
+              const Positioned(
+                right: AppSpacing.lg,
+                bottom: AppSpacing.lg,
+                child: AppEntrance(
+                  path: "/schedule",
+                  index: 1,
+                  child: ScheduleAddButton(),
+                ),
+              ),
+            ],
           ),
         ),
       ],
