@@ -23,7 +23,7 @@ const _closeDistance = 40.0;
 /// 카테고리는 1~3개 ([toggleCategory]는 3개를 넘게 고르려 하면 무시),
 /// 이름은 공백만 아니면 된다 (소개는 선택). 공개 모임으로 시작한다.
 /// [next]는 지금 단계를 마쳤을 때만 있다 (아니면 null, 버튼이 꺼진다).
-/// 마지막 단계의 [next]가 만들기다. [clientId]는 이 화면이 열려 있는 동안
+/// 마지막 단계의 [next]가 만들기다 (먼저 확인 시트로 묻는다). [clientId]는 이 화면이 열려 있는 동안
 /// 같은 값이라, 두 번 탭하거나 실패 후 다시 보내도 모임은 하나만 생긴다.
 /// [back]은 이전 단계로 가고, 첫 단계에서는 [close]와 같다.
 /// [close]는 어느 단계에서든 만들던 내용이 사라진다고 먼저 묻고, 닫기로 하면
@@ -114,15 +114,29 @@ useGroupCreatePage(WidgetRef ref) {
     _ => name.text.trim().isNotEmpty && !loading,
   };
 
-  void submit() => ref
-      .read(groupCreateViewModelProvider.notifier)
-      .create(
-        name: name.text.trim(),
-        description: description.text.trim(),
-        categories: categories.value,
-        isPublic: isPublic.value,
-        clientId: clientId,
-      );
+  // 만들기 전에 한 번 더 묻는다.
+  Future<void> submit() async {
+    final ok = await showAppConfirmSheet(
+      context,
+      title: "「${name.text.trim()}」 그룹을 만들까요?",
+      message: "만든 뒤에도 그룹 설정에서 내용을 바꿀 수 있어요.",
+      action: "만들기",
+      cancel: "취소",
+      destructive: false,
+    );
+
+    if (!ok || !context.mounted) return;
+
+    await ref
+        .read(groupCreateViewModelProvider.notifier)
+        .create(
+          name: name.text.trim(),
+          description: description.text.trim(),
+          categories: categories.value,
+          isPublic: isPublic.value,
+          clientId: clientId,
+        );
+  }
 
   void goTo(int index) {
     // 이전 단계로 가면 키보드를 내린다.
@@ -138,9 +152,7 @@ useGroupCreatePage(WidgetRef ref) {
   }
 
   void next() {
-    if (step.value == groupCreateSteps - 1) return submit();
-
-    goTo(step.value + 1);
+    step.value == groupCreateSteps - 1 ? submit() : goTo(step.value + 1);
   }
 
   // 나갈 때는 무엇을 골랐든 항상 묻는다 (어느 단계에서 나가든 같게).
