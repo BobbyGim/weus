@@ -77,11 +77,13 @@ abstract interface class GroupRepository {
   /// owner만. [userId]를 내보낸다.
   Future<void> removeMember(int groupId, String userId);
 
-  /// 그룹 홈: 그룹 [header]와 게시글, 최근 글부터 [limit]개. 다음 페이지는 직전
-  /// 페이지의 nextCursor를 [cursor]로 넘기고, 그때 [header]는 null.
-  /// 멤버가 아니면 [GroupFailure].
-  Future<({GroupHeader? header, CursorPage<GroupPostSummary> posts})>
-  fetchGroupHome(int groupId, {String? cursor, required int limit});
+  /// 그룹 홈의 게시글, 최근 글부터 [limit]개. 다음 페이지는 직전 페이지의
+  /// nextCursor를 [cursor]로 넘긴다. 멤버가 아니면 [GroupFailure].
+  Future<CursorPage<GroupPostSummary>> fetchPosts(
+    int groupId, {
+    String? cursor,
+    required int limit,
+  });
 
   /// 글 하나. 삭제됐거나 없으면 null.
   Future<GroupPost?> fetchPost(int groupId, int postId);

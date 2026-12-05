@@ -16,8 +16,9 @@ typedef GroupHome = ({
   bool failed,
 });
 
-/// 그룹 정보와 글 목록을 동시에 불러온다. 멤버가 아니거나 없는 그룹이면
-/// [GroupFailure], 그 밖의 실패는 네트워크 오류를 던진다.
+/// 그룹 정보([groupDetailProvider], 설정·수정과 같이 씀)와 글 목록을 동시에
+/// 불러온다. 설정에서 그룹 정보가 바뀌면 그 provider를 따라 다시 불러온다.
+/// 멤버가 아니거나 없는 그룹이면 [GroupFailure], 그 밖의 실패는 네트워크 오류를 던진다.
 @riverpod
 class GroupDetailViewModel extends _$GroupDetailViewModel {
   // 다음 페이지 커서. null이면 끝 (hasMore가 false).
@@ -25,14 +26,27 @@ class GroupDetailViewModel extends _$GroupDetailViewModel {
 
   @override
   Future<GroupHome> build(int groupId) async {
-    final (:header, :posts) = await ref
+    final detail = ref.watch(groupDetailProvider(groupId).future);
+
+    final page = ref
         .watch(groupRepositoryProvider)
-        .fetchGroupHome(groupId, limit: _pageSize);
+        .fetchPosts(groupId, limit: _pageSize);
+
+    // 둘 다 기다리고, 실패하면 첫 오류를 그대로 던진다 (GroupFailure 판별용).
+    await Future.wait([detail, page]);
+
+    final group = await detail;
+
+    final posts = await page;
 
     _cursor = posts.nextCursor;
 
     return (
-      header: header!,
+      header: (
+        name: group.name,
+        categoryNames: group.categoryNames,
+        memberCount: group.members.length,
+      ),
       posts: posts.items,
       hasMore: posts.nextCursor != null,
       loadingMore: false,
@@ -40,8 +54,10 @@ class GroupDetailViewModel extends _$GroupDetailViewModel {
     );
   }
 
-  /// 글을 올리거나 그룹 설정에서 돌아온 뒤: 첫 페이지부터 다시 불러온다.
+  /// 당겨서 새로고침·다시 시도·글을 올린 뒤: 그룹 정보와 첫 페이지부터 다시 불러온다.
   Future<void> refresh() async {
+    ref.invalidate(groupDetailProvider(groupId));
+
     ref.invalidateSelf();
 
     await future;
@@ -62,9 +78,9 @@ class GroupDetailViewModel extends _$GroupDetailViewModel {
     ));
 
     try {
-      final (header: _, posts: next) = await ref
+      final next = await ref
           .read(groupRepositoryProvider)
-          .fetchGroupHome(groupId, cursor: _cursor, limit: _pageSize);
+          .fetchPosts(groupId, cursor: _cursor, limit: _pageSize);
 
       if (!ref.mounted) return;
 

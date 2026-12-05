@@ -2,7 +2,6 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:go_router/go_router.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
-import "package:weus/src/data/data.dart";
 import "package:weus/src/domain/domain.dart";
 
 import "../view_models/view_models.dart";
@@ -31,21 +30,13 @@ useGroupDetailPage(WidgetRef ref, int groupId) {
 
   final viewModel = ref.read(provider.notifier);
 
-  final categories = ref.watch(groupCategoriesProvider).value ?? const [];
-
   ref.listen(provider, (_, next) {
     if (next case AsyncError(error: GroupFailure())) {
       context.go("/group/explore/$groupId");
     }
   });
 
-  final header = data.value?.header;
-
-  final categoryNames = [
-    if (header != null)
-      for (final c in categories)
-        if (header.categories.contains(c.id)) c.name,
-  ];
+  final categoryNames = data.value?.header.categoryNames ?? const [];
 
   // 글을 올리고 돌아오면(true) 새 글이 맨 위에 보이게 다시 불러온다.
   Future<void> write() async {
@@ -54,12 +45,8 @@ useGroupDetailPage(WidgetRef ref, int groupId) {
     if (posted == true) viewModel.refresh();
   }
 
-  // 설정에서 멤버를 내보내거나 그룹을 수정했을 수 있어 돌아오면 다시 불러온다.
-  Future<void> openSettings() async {
-    await context.push("/group/$groupId/settings");
-
-    if (context.mounted) viewModel.refresh();
-  }
+  // 설정에서 바꾼 그룹 정보는 공용 provider를 통해 바로 반영돼서 돌아와도 다시 부르지 않는다.
+  void openSettings() => context.push("/group/$groupId/settings");
 
   bool onScroll(ScrollNotification n) {
     final failed = data.value?.failed ?? false;

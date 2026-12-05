@@ -3,18 +3,32 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:go_router/go_router.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
-import "package:weus/src/data/data.dart";
 import "package:weus/src/domain/domain.dart";
 import "package:weus/src/presentation/hooks/hooks.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
 
 import "../view_models/view_models.dart";
 
+/// 그룹 설정의 하위 화면: 경로 이름 → 제목.
+const groupSettingsSections = {
+  "invite": "초대 코드",
+  "public": "공개 설정",
+  "requests": "가입 신청",
+  "members": "멤버",
+};
+
 /// 그룹 설정의 상태와 동작. [data]는 설정 ViewModel 그대로, [categoryNames]는
 /// 카테고리 id를 이름으로 바꾼 것. [busy]는 요청 처리 중 ([useRequestRunner]).
 /// [deletes]: 혼자 남은 owner라 나가면 그룹이 삭제된다.
 /// 나가기·내보내기는 아래에서 올라오는 액션시트로 묻고, 결과는 스낵바로 알린다.
+/// [section]이 null이면 메뉴 화면, 아니면 그 하위 화면 ([groupSettingsSections]).
+/// owner 전용 하위 화면을 owner가 아닌 사람이 열면 메뉴 화면을 보여 준다.
+/// [open]은 하위 화면으로 들어간다. 하위 화면들은 같은 ViewModel을 함께 쓴다.
 ({
+  String? section,
+  String title,
+  String back,
+  void Function(String section) open,
   AsyncValue<({GroupDetail detail, List<JoinRequest> requests})> data,
   List<String> categoryNames,
   bool busy,
@@ -27,7 +41,7 @@ import "../view_models/view_models.dart";
   void Function() edit,
   void Function() refresh,
 })
-useGroupSettingsPage(WidgetRef ref, int groupId) {
+useGroupSettingsPage(WidgetRef ref, int groupId, String? requested) {
   final context = useContext();
 
   final (:busy, :run) = useRequestRunner();
@@ -38,15 +52,22 @@ useGroupSettingsPage(WidgetRef ref, int groupId) {
 
   final viewModel = ref.read(provider.notifier);
 
-  final categories = ref.watch(groupCategoriesProvider).value ?? const [];
-
   final detail = data.value?.detail;
 
-  final categoryNames = [
-    if (detail != null)
-      for (final c in categories)
-        if (detail.categories.contains(c.id)) c.name,
-  ];
+  final categoryNames = detail?.categoryNames ?? const [];
+
+  // owner 전용 화면은 owner일 때만 (모르는 값이나 권한 없음 → 메뉴).
+  final section = switch (requested) {
+    "invite" || "members" => requested,
+    "public" || "requests" when detail?.isOwner ?? true => requested,
+    _ => null,
+  };
+
+  // 하위 화면 → 메뉴 → 그룹 홈 순서로 나간다 (딥링크로 바로 열었을 때).
+  final back = section == null ? "/group/$groupId" : "/group/$groupId/settings";
+
+  // 아직 못 불러온 동안에도 하위 화면 제목은 보이게 한다.
+  final title = groupSettingsSections[section] ?? "그룹 설정";
 
   // 혼자 남은 owner가 나가면 그룹이 삭제된다.
   final deletes =
@@ -81,12 +102,8 @@ useGroupSettingsPage(WidgetRef ref, int groupId) {
     context.go("/group");
   }
 
-  // 그룹 수정: 저장하고 돌아오면(true) 바뀐 내용으로 다시 불러온다.
-  Future<void> edit() async {
-    final saved = await context.push<bool>("/group/$groupId/edit");
-
-    if (saved == true) viewModel.refresh();
-  }
+  // 그룹 수정: 저장하면 수정 VM이 공용 그룹 정보를 갱신해서 여기서 다시 부르지 않는다.
+  void edit() => context.push("/group/$groupId/edit");
 
   Future<void> remove(GroupMember member) async {
     final ok = await showAppConfirmSheet(
@@ -121,6 +138,10 @@ useGroupSettingsPage(WidgetRef ref, int groupId) {
   }
 
   return (
+    section: section,
+    title: title,
+    back: back,
+    open: (section) => context.push("/group/$groupId/settings/$section"),
     data: data,
     categoryNames: categoryNames,
     busy: busy,

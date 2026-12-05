@@ -4,7 +4,8 @@ import "package:weus/src/domain/domain.dart";
 
 part "group_settings_view_model.g.dart";
 
-/// 그룹 설정: 그룹 상세(초대 코드·멤버)와 (owner면) 들어온 가입 신청.
+/// 그룹 설정: 그룹 상세(초대 코드·멤버, 그룹 홈에서 불러온 [groupDetailProvider]를
+/// 그대로 쓴다)와 (owner면) 들어온 가입 신청.
 /// 요청이 실패하면 [GroupFailure] 또는 네트워크 오류를 던진다.
 @riverpod
 class GroupSettingsViewModel extends _$GroupSettingsViewModel {
@@ -12,12 +13,10 @@ class GroupSettingsViewModel extends _$GroupSettingsViewModel {
   Future<({GroupDetail detail, List<JoinRequest> requests})> build(
     int groupId,
   ) async {
-    final repository = ref.watch(groupRepositoryProvider);
-
-    final detail = await repository.fetchDetail(groupId);
+    final detail = await ref.watch(groupDetailProvider(groupId).future);
 
     final requests = detail.isOwner
-        ? await repository.fetchJoinRequests(groupId)
+        ? await ref.read(groupRepositoryProvider).fetchJoinRequests(groupId)
         : const <JoinRequest>[];
 
     return (detail: detail, requests: requests);
@@ -25,8 +24,11 @@ class GroupSettingsViewModel extends _$GroupSettingsViewModel {
 
   GroupRepository get _repository => ref.read(groupRepositoryProvider);
 
+  // 그룹 정보가 바뀌면 이 VM과 그룹 홈이 따라서 다시 불러온다.
+  void _detailChanged() => ref.invalidate(groupDetailProvider(groupId));
+
   Future<void> refresh() async {
-    ref.invalidateSelf();
+    _detailChanged();
 
     await future;
   }
@@ -34,7 +36,7 @@ class GroupSettingsViewModel extends _$GroupSettingsViewModel {
   Future<void> setPublic(bool isPublic) async {
     await _repository.setPublic(groupId, isPublic);
 
-    ref.invalidateSelf();
+    _detailChanged();
   }
 
   Future<void> approve(int requestId) async {
@@ -43,11 +45,14 @@ class GroupSettingsViewModel extends _$GroupSettingsViewModel {
     _membersChanged();
   }
 
+  // 멤버는 그대로라 가입 신청만 다시 불러온다 (그룹 정보는 그대로 쓴다).
   Future<void> reject(int requestId) async {
     await _repository.rejectJoinRequest(requestId);
 
+    ref.invalidateSelf();
+
     // 모임 탭 카드의 가입 신청 수도 줄어든다.
-    _membersChanged();
+    ref.invalidate(myGroupsProvider);
   }
 
   Future<void> removeMember(String userId) async {
@@ -63,9 +68,9 @@ class GroupSettingsViewModel extends _$GroupSettingsViewModel {
     ref.invalidate(myGroupsProvider);
   }
 
-  // 멤버 목록과 모임 탭의 인원 수를 다시 불러온다 (그룹 홈은 돌아오면 다시 불러온다).
+  // 멤버 목록(그룹 홈 인원 수 포함)과 모임 탭의 인원 수를 다시 불러온다.
   void _membersChanged() {
-    ref.invalidateSelf();
+    _detailChanged();
 
     ref.invalidate(myGroupsProvider);
   }

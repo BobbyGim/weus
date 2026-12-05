@@ -31,6 +31,7 @@ typedef GroupDetail = ({
   String description,
   String inviteCode,
   List<String> categories,
+  List<String> categoryNames,
   bool isPublic,
   bool isOwner,
   List<GroupMember> members,
@@ -67,8 +68,12 @@ typedef JoinRequest = ({
   DateTime createdAt,
 });
 
-/// 그룹 홈 맨 위: 이름, [categories]([GroupCategory.id] 목록), 멤버 수.
-typedef GroupHeader = ({String name, List<String> categories, int memberCount});
+/// 그룹 홈 맨 위: 이름, 카테고리 이름 목록, 멤버 수.
+typedef GroupHeader = ({
+  String name,
+  List<String> categoryNames,
+  int memberCount,
+});
 
 /// 그룹 홈 게시판 한 줄. [authorName]은 탈퇴한 사람이면 "알 수 없음", [isMine]이면
 /// 내가 쓴 글. [commentCount]는 답글을 포함한, 삭제되지 않은 댓글 수.

@@ -192,6 +192,22 @@ GoRouter router(Ref ref) {
                                 int.tryParse(state.pathParameters["id"]!) ?? 0,
                           ),
                         ),
+                        routes: [
+                          // 설정 하위 화면: invite·public·requests·members.
+                          GoRoute(
+                            path: ":section",
+                            parentNavigatorKey: rootKey,
+                            pageBuilder: (_, state) => CupertinoPage(
+                              key: state.pageKey,
+                              child: GroupSettingsPage(
+                                groupId:
+                                    int.tryParse(state.pathParameters["id"]!) ??
+                                    0,
+                                section: state.pathParameters["section"],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
 
                       GoRoute(

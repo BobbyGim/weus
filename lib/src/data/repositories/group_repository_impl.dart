@@ -105,6 +105,7 @@ class GroupRepositoryImpl implements GroupRepository {
       description: row["description"] as String,
       inviteCode: row["inviteCode"] as String,
       categories: (row["categories"] as List).cast<String>(),
+      categoryNames: (row["categoryNames"] as List).cast<String>(),
       isPublic: row["isPublic"] as bool,
       isOwner: row["isOwner"] as bool,
       members: members,
@@ -244,36 +245,22 @@ class GroupRepositoryImpl implements GroupRepository {
   Future<void> removeMember(int groupId, String userId) =>
       _delete("/groups/$groupId/members/$userId");
 
-  // 첫 페이지는 그룹 정보와 글 목록을 동시에 부른다.
   @override
-  Future<({GroupHeader? header, CursorPage<GroupPostSummary> posts})>
-  fetchGroupHome(int groupId, {String? cursor, required int limit}) async {
-    final (group, posts) = await (
-      cursor == null ? _get("/groups/$groupId") : Future.value(),
-      _get("/groups/$groupId/posts", {"cursor": cursor, "limit": limit}),
-    ).wait;
-
-    return (
-      header: group == null
-          ? null
-          : (
-              name: group["name"] as String,
-              categories: (group["categories"] as List).cast<String>(),
-              memberCount: group["memberCount"] as int,
-            ),
-      posts: _page(
-        posts,
-        (row) => (
-          id: row["id"] as int,
-          title: row["title"] as String,
-          authorName: row["authorName"] as String? ?? "알 수 없음",
-          isMine: row["isMine"] as bool,
-          commentCount: row["commentCount"] as int,
-          createdAt: DateTime.parse(row["createdAt"] as String),
-        ),
-      ),
-    );
-  }
+  Future<CursorPage<GroupPostSummary>> fetchPosts(
+    int groupId, {
+    String? cursor,
+    required int limit,
+  }) async => _page(
+    await _get("/groups/$groupId/posts", {"cursor": cursor, "limit": limit}),
+    (row) => (
+      id: row["id"] as int,
+      title: row["title"] as String,
+      authorName: row["authorName"] as String? ?? "알 수 없음",
+      isMine: row["isMine"] as bool,
+      commentCount: row["commentCount"] as int,
+      createdAt: DateTime.parse(row["createdAt"] as String),
+    ),
+  );
 
   @override
   Future<GroupPost?> fetchPost(int groupId, int postId) async {
