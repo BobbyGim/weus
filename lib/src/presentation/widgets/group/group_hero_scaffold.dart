@@ -8,16 +8,17 @@ import "package:weus/src/presentation/theme/theme.dart";
 
 import "group_image.dart";
 
-/// 아래에서 올라오는 모임 화면 (상세·미리보기). 위는 [GroupImage] 그라데이션에 큰 아이콘과
-/// 제목·[subtitle], 아래는 둥근 흰 시트에 [content]. 왼쪽 위 X는 [onClose],
-/// 오른쪽 위에는 [action] (예: 메뉴). [bottomBar]가 있으면 맨 아래에 고정한다
-/// (보통 [GroupHeroBottomButton]).
+/// 아래에서 올라오는 모임 미리보기 화면. 위는 [GroupImage] 그라데이션에 큰 아이콘과
+/// 한 줄 제목 [name]·작은 [subtitle], 아래는 둥근 흰 시트에 [content].
+/// 왼쪽 위 X는 [onClose], 오른쪽 위에는 [action]. [bottomBar]가 있으면 맨 아래에
+/// 고정한다 (보통 [GroupHeroBottomButton]).
 ///
-/// 흰 시트는 두 높이 사이에서만 움직인다: 처음(화면 61% 지점에서 시작)과 최대(화면의
-/// 80%). 처음에서 조금이라도 올리면 최대로, 최대에서 조금 내리면 처음으로 붙고, 처음보다
-/// 아래로는 안 내려간다. 시트 안 내용은 스크롤되지 않는다.
-/// iOS 시트(SheetPage) 안에 띄우고, 시트가 준 [scrollController]를 넘기면 이미지를
-/// 아래로 끌어 화면을 닫을 수 있다.
+/// 흰 시트는 두 높이 사이에서만 움직인다: 처음(화면 61% 지점에서 시작)과 올린 자리
+/// (화면 28% 지점). 처음에서 조금이라도 올리면 위로, 위에서 조금 내리면 처음으로 붙는다.
+/// 제목 묶음은 늘 시트 바로 위를 따라오고, 큰 아이콘은 시트가 올라갈수록 흐려진다.
+/// 내용이 시트보다 길면 시트 안에서 스크롤된다.
+/// iOS 시트(SheetPage) 안에 띄우고, 시트가 준 [scrollController]를 넘기면 위쪽
+/// 이미지를 아래로 끌어 화면을 닫을 수 있다.
 class GroupHeroScaffold extends StatefulWidget {
   const GroupHeroScaffold({
     super.key,
@@ -32,6 +33,7 @@ class GroupHeroScaffold extends StatefulWidget {
 
   final String name;
 
+  /// 제목 아래 작은 정보 줄 (예: 카테고리 · 멤버 수).
   final String subtitle;
 
   final VoidCallback onClose;
@@ -58,6 +60,9 @@ class _GroupHeroScaffoldState extends State<GroupHeroScaffold> {
 
   final _sheet = DraggableScrollableController();
 
+  // 지금 시트 높이 (본문 높이 대비 비율). 제목 위치·아이콘 투명도가 따라간다.
+  final _extent = ValueNotifier<double?>(null);
+
   // 손가락을 댄 순간의 시트 높이 (놓을 때 올렸는지 내렸는지 비교).
   double _sizeAtDown = 0;
 
@@ -65,10 +70,12 @@ class _GroupHeroScaffoldState extends State<GroupHeroScaffold> {
   void dispose() {
     _sheet.dispose();
 
+    _extent.dispose();
+
     super.dispose();
   }
 
-  // 놓았을 때 두 높이 사이에 있으면, 올렸으면 최대로 내렸으면 처음으로 붙인다.
+  // 놓았을 때 두 높이 사이에 있으면, 올렸으면 위로 내렸으면 처음으로 붙인다.
   // 시트 자체의 관성 스크롤이 먼저 시작되므로 그 뒤(microtask)에 덮어쓴다.
   void _snap(double min, double max) => Future.microtask(() {
     if (!mounted || !_sheet.isAttached) return;
@@ -94,14 +101,22 @@ class _GroupHeroScaffoldState extends State<GroupHeroScaffold> {
 
     final screen = MediaQuery.sizeOf(context);
 
-    // 카카오 오픈채팅처럼 화면 비율로: 흰 시트는 화면 높이의 61% 지점에서 시작한다.
-    final heroBottom = screen.height * 0.61 + _sheetOverlap;
+    // 처음 시트 위끝: 화면 61% 지점.
+    final lowTop = screen.height * 0.61;
 
-    // 이미지 원은 X 버튼 아래부터 타이틀 위까지 공간의 정가운데. 크기는 화면 높이의 30%
-    // (너비의 65%, 그 공간에서 위아래 16씩 뺀 높이를 넘지 않게).
+    // 올린 시트 위끝: 화면 28% 지점. 작은 화면에서도 X 버튼 아래에 제목이 들어가게.
+    final highTop = math.max(
+      screen.height * 0.28,
+      top + AppSpacing.xs + 44 + AppSpacing.lg + _titleAboveSheet,
+    );
+
+    final heroHeight = lowTop + _sheetOverlap;
+
+    // 이미지 원은 X 버튼 아래부터 (처음 자리의) 타이틀 위까지 공간의 정가운데. 크기는
+    // 화면 높이의 30% (너비의 65%, 그 공간에서 위아래 16씩 뺀 높이를 넘지 않게).
     final spaceTop = top + AppSpacing.xs + 44;
 
-    final spaceBottom = heroBottom - _sheetOverlap - _titleAboveSheet;
+    final spaceBottom = lowTop - _titleAboveSheet;
 
     final circle = math.min(
       math.min(screen.height * 0.3, screen.width * 0.65),
@@ -110,213 +125,216 @@ class _GroupHeroScaffoldState extends State<GroupHeroScaffold> {
 
     final circleTop = (spaceTop + spaceBottom - circle) / 2;
 
-    // 이미지(그라데이션·아이콘·제목)는 뒤에 고정, 흰 시트가 올라와 덮는다.
-    final hero = SizedBox(
-      height: heroBottom,
-      child: Stack(
-        children: [
-          Container(
-            height: heroBottom,
-            decoration: const BoxDecoration(gradient: GroupImage.gradient),
-          ),
+    // 시트 위끝을 받아 이미지(그라데이션·아이콘·제목)를 그린다. 흰 시트가 올라와 덮는다.
+    Widget hero(double sheetTop) {
+      // 0이면 처음 자리, 1이면 끝까지 올린 자리.
+      final raised = ((lowTop - sheetTop) / (lowTop - highTop)).clamp(0.0, 1.0);
 
-          // 흰 제목이 밝은 배경에서도 읽히게 아래쪽을 어둡게.
-          Positioned(
-            left: 0,
-            right: 0,
-            top: heroBottom - 180,
-            height: 180,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0x4D000000)],
-                ),
+      return SizedBox(
+        height: heroHeight,
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: GroupImage.gradient),
               ),
             ),
-          ),
 
-          Positioned(
-            left: 0,
-            right: 0,
-            top: circleTop,
-            child: Center(
-              child: Container(
-                width: circle,
-                height: circle,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                // 목록 썸네일과 같은 비율 (아이콘 = 흰 원의 절반).
-                child: Icon(
-                  GroupImage.icon,
-                  size: circle / 2,
-                  color: GroupImage.iconColor,
-                ),
-              ),
-            ),
-          ),
-
-          Positioned(
-            left: AppSpacing.xl,
-            right: AppSpacing.xl,
-            bottom: null,
-            top: heroBottom - _sheetOverlap - _titleAboveSheet,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.name,
-                  style: text.headlineSmall!.copyWith(
-                    fontSize: 26,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-
-                const SizedBox(height: AppSpacing.xs),
-
-                Text(
-                  widget.subtitle,
-                  style: text.bodyMedium!.copyWith(
-                    color: const Color(0xE6FFFFFF),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-
-    // 흰 시트: 처음 높이 ~ 화면 80% 사이. 높이는 본문(아래 버튼을 뺀 영역) 기준 비율.
-    final sheet = LayoutBuilder(
-      builder: (context, box) {
-        final min = ((box.maxHeight - screen.height * 0.61) / box.maxHeight)
-            .clamp(0.1, 1.0);
-
-        final max = (screen.height * 0.8 / box.maxHeight).clamp(min, 1.0);
-
-        return Listener(
-          onPointerDown: (_) {
-            if (_sheet.isAttached) _sizeAtDown = _sheet.size;
-          },
-          onPointerUp: (_) => _snap(min, max),
-          child: DraggableScrollableSheet(
-            controller: _sheet,
-            initialChildSize: min,
-            minChildSize: min,
-            maxChildSize: max,
-            builder: (context, controller) => DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLowest,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppRadius.xl + 4),
-                ),
-              ),
-              // 시트 안은 스크롤되지 않게: 내용 높이를 최대 시트 높이로 고정해, 시트가
-              // 최대까지 올라오면 더 끌어도 움직일 거리가 없다. 시트 높이 조절은 이
-              // 스크롤로 하므로 스크롤 뷰 자체는 남겨 둔다.
-              // shortcut: 최대 높이(화면 80%)를 넘는 내용은 잘린다, 멤버가 많아지면
-              // 멤버 목록을 따로 여는 화면이나 시트 안 스크롤로.
-              child: SingleChildScrollView(
-                controller: controller,
-                physics: const ClampingScrollPhysics(),
-                child: SizedBox(
-                  height: max * box.maxHeight,
-                  child: ClipRect(
-                    child: OverflowBox(
-                      alignment: Alignment.topCenter,
-                      maxHeight: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.xl,
-                          AppSpacing.md,
-                          AppSpacing.xl,
-                          AppSpacing.xxxl,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Center(
-                              child: Container(
-                                width: 36,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: AppColors.gray300,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadius.full,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(height: AppSpacing.xl),
-
-                            ...widget.content,
-                          ],
-                        ),
-                      ),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: circleTop,
+              child: Opacity(
+                opacity: 1 - raised,
+                child: Center(
+                  child: Container(
+                    width: circle,
+                    height: circle,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    // 목록 썸네일과 같은 비율 (아이콘 = 흰 원의 절반).
+                    child: Icon(
+                      GroupImage.icon,
+                      size: circle / 2,
+                      color: GroupImage.iconColor,
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      },
-    );
+
+            // 흰 제목이 밝은 배경에서도 읽히게 시트 바로 위를 어둡게.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: sheetTop + _sheetOverlap - 180,
+              height: 180,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(gradient: GroupImage.scrim),
+              ),
+            ),
+
+            Positioned(
+              left: AppSpacing.xl,
+              right: AppSpacing.xl,
+              top: sheetTop - _titleAboveSheet,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 제목은 화면 너비의 80%까지만, 넘으면 말줄임.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: screen.width * 0.8),
+                    child: Text(
+                      widget.name,
+                      style: text.headlineSmall!.copyWith(
+                        fontSize: 26,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+
+                  const SizedBox(height: AppSpacing.xs),
+
+                  Text(
+                    widget.subtitle,
+                    style: text.bodySmall!.copyWith(color: Colors.white),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // 상태 표시줄 글자를 흰색으로 (색 배경 위).
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: scheme.surfaceContainerLowest,
-        body: Stack(
-          children: [
-            // 이미지는 고정. 화면(iOS 시트) 끌기 컨트롤러를 여기에 붙여 두고, 사용자의
-            // 끌기는 아래 _HeroDragArea가 아래 방향만 넘긴다 (스크롤로는 안 움직임).
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SingleChildScrollView(
-                controller: widget.scrollController,
-                physics: const NeverScrollableScrollPhysics(),
-                child: hero,
-              ),
-            ),
+        body: LayoutBuilder(
+          builder: (context, box) {
+            // 시트 높이는 본문(아래 버튼을 뺀 영역) 기준 비율.
+            final min = ((box.maxHeight - lowTop) / box.maxHeight).clamp(
+              0.1,
+              1.0,
+            );
 
-            Positioned.fill(
-              child: _HeroDragArea(controller: widget.scrollController),
-            ),
+            final max = ((box.maxHeight - highTop) / box.maxHeight).clamp(
+              min,
+              1.0,
+            );
 
-            sheet,
+            return Stack(
+              children: [
+                // 이미지는 고정. 화면(iOS 시트) 끌기 컨트롤러를 여기에 붙여 두고, 사용자의
+                // 끌기는 아래 _HeroDragArea가 아래 방향만 넘긴다 (스크롤로는 안 움직임).
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: SingleChildScrollView(
+                    controller: widget.scrollController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    child: ValueListenableBuilder(
+                      valueListenable: _extent,
+                      builder: (_, extent, _) =>
+                          hero(box.maxHeight * (1 - (extent ?? min))),
+                    ),
+                  ),
+                ),
 
-            Positioned(
-              top: top + AppSpacing.xs,
-              left: AppSpacing.lg,
-              child: GroupHeroButton(
-                icon: LucideIcons.x,
-                tooltip: "닫기",
-                onPressed: widget.onClose,
-              ),
-            ),
+                Positioned.fill(
+                  child: _HeroDragArea(controller: widget.scrollController),
+                ),
 
-            if (widget.action != null)
-              Positioned(
-                top: top + AppSpacing.xs,
-                right: AppSpacing.lg,
-                child: widget.action!,
-              ),
-          ],
+                NotificationListener<DraggableScrollableNotification>(
+                  onNotification: (n) {
+                    _extent.value = n.extent;
+
+                    return false;
+                  },
+                  child: Listener(
+                    onPointerDown: (_) {
+                      if (_sheet.isAttached) _sizeAtDown = _sheet.size;
+                    },
+                    onPointerUp: (_) => _snap(min, max),
+                    child: DraggableScrollableSheet(
+                      controller: _sheet,
+                      initialChildSize: min,
+                      minChildSize: min,
+                      maxChildSize: max,
+                      builder: (context, controller) => DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerLowest,
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(AppRadius.xl + 4),
+                          ),
+                        ),
+                        // 시트를 끝까지 올린 뒤에도 내용이 남으면 시트 안에서 스크롤된다
+                        // (긴 소개, 큰 글씨). 시트 높이 조절도 이 스크롤로 한다.
+                        child: SingleChildScrollView(
+                          controller: controller,
+                          physics: const ClampingScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.xl,
+                            AppSpacing.md,
+                            AppSpacing.xl,
+                            AppSpacing.xxxl,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Center(
+                                child: Container(
+                                  width: 36,
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.gray300,
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.full,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: AppSpacing.xl),
+
+                              ...widget.content,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                Positioned(
+                  top: top + AppSpacing.xs,
+                  left: AppSpacing.lg,
+                  child: GroupHeroButton(
+                    icon: LucideIcons.x,
+                    tooltip: "닫기",
+                    onPressed: widget.onClose,
+                  ),
+                ),
+
+                if (widget.action case final action?)
+                  Positioned(
+                    top: top + AppSpacing.xs,
+                    right: AppSpacing.lg,
+                    child: action,
+                  ),
+              ],
+            );
+          },
         ),
         bottomNavigationBar: widget.bottomBar,
       ),

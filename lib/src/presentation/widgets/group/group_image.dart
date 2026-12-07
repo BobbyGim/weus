@@ -15,4 +15,12 @@ abstract final class GroupImage {
     end: Alignment.bottomCenter,
     colors: [Color(0xFF5E9EF8), Color(0xFFB8D7FD)],
   );
+
+  /// [gradient] 아래쪽에 깔아 흰 글씨가 읽히게 하는 같은 계열의 진한 파랑 (아래 끝 대비 약 6:1).
+  /// 검정보다 파랑을 섞어야 그라데이션 색이 탁해지지 않는다.
+  static const scrim = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x00163D8C), Color(0xCC163D8C)],
+  );
 }

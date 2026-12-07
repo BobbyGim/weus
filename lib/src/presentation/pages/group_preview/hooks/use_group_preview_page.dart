@@ -12,12 +12,14 @@ import "../view_models/view_models.dart";
 
 /// 공개 모임 미리보기의 상태와 동작. [data]는 미리보기 ViewModel 그대로,
 /// [categoryNames]는 카테고리 id를 이름으로 바꾼 것. [busy]는 신청·취소 중.
+/// [retry]는 불러오지 못했을 때 다시 불러온다.
 /// [request]는 가입 신청, [cancel]은 액션시트로 묻고 신청 취소 (결과는 스낵바).
 ({
   AsyncValue<GroupSearchResult?> data,
   List<String> categoryNames,
   bool busy,
   VoidCallback close,
+  VoidCallback retry,
   VoidCallback request,
   VoidCallback cancel,
   void Function(int groupId) openGroup,
@@ -72,6 +74,7 @@ useGroupPreviewPage(WidgetRef ref, int groupId) {
     busy: busy,
     close: () =>
         context.canPop() ? context.pop() : context.go("/group/explore"),
+    retry: () => ref.invalidate(provider),
     request: request,
     cancel: cancel,
     openGroup: (groupId) => context.go("/group/$groupId"),

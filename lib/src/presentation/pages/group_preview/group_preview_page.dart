@@ -44,9 +44,10 @@ class GroupPreviewPage extends HookConsumerWidget {
         body: Center(
           child: data.isLoading
               ? const CircularProgressIndicator()
-              : Text(
-                  data.hasError ? "그룹을 불러오지 못했어요" : "찾을 수 없는 그룹이에요",
-                  style: text.titleMedium,
+              : AppRetry(
+                  message: data.hasError ? "그룹을 불러오지 못했어요" : "찾을 수 없는 그룹이에요",
+                  // 없는 그룹은 다시 불러와도 같으니 버튼 없이 안내만.
+                  onRetry: data.hasError ? page.retry : null,
                 ),
         ),
       );
