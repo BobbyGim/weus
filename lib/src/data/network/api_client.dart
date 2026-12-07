@@ -89,6 +89,9 @@ class ApiClient {
   Future<dynamic> patch(String path, {Object? body}) =>
       _send((auth) => _dio.patch(path, data: body, options: auth));
 
+  Future<dynamic> put(String path, {Object? body}) =>
+      _send((auth) => _dio.put(path, data: body, options: auth));
+
   Future<dynamic> delete(String path) =>
       _send((auth) => _dio.delete(path, options: auth));
 

@@ -66,6 +66,8 @@ dependencies:
   cupertino_ui: ^1.1.6
   url_launcher: ^6.3.3
   dio: ^5.11.1
+  just_audio: ^0.10.6
+  audio_session: ^0.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -96,6 +98,7 @@ flutter:
     - .env.prod
     - assets/image/
     - assets/image/banner/
+    - assets/audio/
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

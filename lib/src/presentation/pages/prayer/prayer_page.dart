@@ -1,4 +1,4 @@
-import "package:flutter_hooks/flutter_hooks.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
@@ -7,12 +7,12 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 import "hooks/hooks.dart";
 
 /// 홈 바로가기로 여는 기도: 가운데 지난 시간, 아래 리셋·시작 버튼.
-class PrayerPage extends HookWidget {
+class PrayerPage extends HookConsumerWidget {
   const PrayerPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final page = usePrayerPage();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = usePrayerPage(ref);
 
     final scheme = Theme.of(context).colorScheme;
 
