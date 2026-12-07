@@ -18,48 +18,52 @@ class GroupEditForm extends HookConsumerWidget {
     final form = useGroupEditForm(ref, detail);
 
     // 칸은 위에, 저장 버튼은 맨 아래(키보드가 올라오면 키보드 바로 위).
-    return AppLoadingOverlay(
-      loading: form.busy,
-      label: "저장 중",
-      child: SafeArea(
-        top: false,
-        child: CustomScrollView(
-          // 화면에 다 들어가면 스크롤·바운스 없음. 키보드에 가려질 때만 스크롤된다.
-          physics: const ClampingScrollPhysics(),
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.sm,
-                  AppSpacing.xl,
-                  AppSpacing.lg,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    GroupFormFields(
-                      name: form.name,
-                      description: form.description,
-                      categories: form.options,
-                      selected: form.categories,
-                      onToggleCategory: form.toggleCategory,
-                    ),
+    return AppLeaveGuard(
+      dirty: form.dirty,
+      child: AppLoadingOverlay(
+        loading: form.busy,
+        label: "저장 중",
+        child: SafeArea(
+          top: false,
+          child: CustomScrollView(
+            // 화면에 다 들어가면 스크롤·바운스 없음. 키보드에 가려질 때만 스크롤된다.
+            physics: const ClampingScrollPhysics(),
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.sm,
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GroupFormFields(
+                        name: form.name,
+                        description: form.description,
+                        categories: form.options,
+                        selected: form.categories,
+                        onToggleCategory: form.toggleCategory,
+                        onRetryCategories: form.retryOptions,
+                      ),
 
-                    const Spacer(),
+                      const Spacer(),
 
-                    const SizedBox(height: AppSpacing.xxxl),
+                      const SizedBox(height: AppSpacing.xxxl),
 
-                    FilledButton(
-                      onPressed: form.canSave ? form.save : null,
-                      child: const Text("저장"),
-                    ),
-                  ],
+                      FilledButton(
+                        onPressed: form.canSave ? form.save : null,
+                        child: const Text("저장"),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

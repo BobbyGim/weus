@@ -12,6 +12,7 @@ import "../schedule_range_dialog.dart";
 /// 등록/수정 시트의 폼 상태. 등록은 오늘~오늘(KST)로, 수정은 [initial]의 값으로
 /// 시작하고, 제목이 있으면 저장할 수 있다. [editing]이면 수정 모드.
 /// [save]는 로컬 DB에 등록(수정)하고 스낵바를 띄운 뒤 시트를 닫는다.
+/// [dirty]는 처음 값에서 무엇이든 바꿨는지 (닫기 전에 묻는다).
 ({
   bool editing,
   TextEditingController title,
@@ -23,6 +24,7 @@ import "../schedule_range_dialog.dart";
   VoidCallback pickEnd,
   VoidCallback save,
   VoidCallback close,
+  bool dirty,
 })
 useScheduleAddSheet(WidgetRef ref, Schedule? initial) {
   final context = useContext();
@@ -37,8 +39,8 @@ useScheduleAddSheet(WidgetRef ref, Schedule? initial) {
 
   final end = useState(initial?.end ?? today);
 
-  // Rebuilds on typing, so the save button follows the title.
-  useListenable(title);
+  // 입력할 때마다 다시 그려서 저장 버튼과 나가기 확인이 입력을 따라간다.
+  useListenable(useMemoized(() => Listenable.merge([title, description])));
 
   Future<void> pick({required bool pickingEnd}) async {
     final range = await showDialog<({DateTime start, DateTime end})>(
@@ -92,6 +94,12 @@ useScheduleAddSheet(WidgetRef ref, Schedule? initial) {
     pickStart: () => pick(pickingEnd: false),
     pickEnd: () => pick(pickingEnd: true),
     save: save,
-    close: Navigator.of(context).pop,
+    // maybePop이라 바꾼 내용이 있으면 AppLeaveGuard가 먼저 묻는다.
+    close: Navigator.of(context).maybePop,
+    dirty:
+        title.text != (initial?.title ?? "") ||
+        description.text != (initial?.description ?? "") ||
+        start.value != (initial?.start ?? today) ||
+        end.value != (initial?.end ?? today),
   );
 }

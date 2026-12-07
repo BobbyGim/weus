@@ -14,20 +14,25 @@ import "../../view_models/view_models.dart";
 /// 1~3개이고 하나라도 바뀌었으면 [canSave]. [busy]는 저장 중 ([useRequestRunner]).
 /// [options]는 고를 수 있는 카테고리 전체, [categories]는 고른 id.
 /// [save]는 저장하고 true를 돌려주며 닫는다 (상세가 다시 불러온다).
+/// [retryOptions]는 카테고리를 못 불러왔을 때만, [dirty]는 바꾼 게 있는지 (닫기 전에 묻는다).
 ({
   TextEditingController name,
   TextEditingController description,
   List<GroupCategory> options,
+  VoidCallback? retryOptions,
   List<String> categories,
   ValueChanged<String> toggleCategory,
   bool canSave,
+  bool dirty,
   bool busy,
   VoidCallback save,
 })
 useGroupEditForm(WidgetRef ref, GroupDetail detail) {
   final context = useContext();
 
-  final options = ref.watch(groupCategoriesProvider).value ?? const [];
+  final optionsAsync = ref.watch(groupCategoriesProvider);
+
+  final options = optionsAsync.value ?? const [];
 
   final name = useTextEditingController(text: detail.name);
 
@@ -77,6 +82,9 @@ useGroupEditForm(WidgetRef ref, GroupDetail detail) {
     name: name,
     description: description,
     options: options,
+    retryOptions: optionsAsync.hasError && options.isEmpty
+        ? () => ref.invalidate(groupCategoriesProvider)
+        : null,
     categories: categories.value,
     toggleCategory: toggleCategory,
     canSave:
@@ -84,6 +92,7 @@ useGroupEditForm(WidgetRef ref, GroupDetail detail) {
         categories.value.isNotEmpty &&
         changed &&
         !busy,
+    dirty: changed && !busy,
     busy: busy,
     save: save,
   );

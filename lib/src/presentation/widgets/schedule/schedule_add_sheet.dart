@@ -4,6 +4,7 @@ import "package:material_ui/material_ui.dart";
 import "package:weus/src/domain/domain.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 
+import "../app/app.dart";
 import "hooks/hooks.dart";
 
 /// 일정 등록 시트를 연다. [schedule]을 넘기면 그 일정을 수정한다.
@@ -18,6 +19,9 @@ void showScheduleAddSheet(BuildContext context, {Schedule? schedule}) {
     context: root.context,
     // 시트 높이(화면의 90%)를 ScheduleAddSheet가 정하게 한다.
     isScrollControlled: true,
+    // 끌어 닫기는 쓰던 내용을 묻지 않고 버리므로 끈다. 닫기는 X·바깥 누르기·뒤로 (모두 확인을 거친다).
+    enableDrag: false,
+    showDragHandle: false,
     builder: (_) => ScheduleAddSheet(schedule: schedule),
   );
 }
@@ -44,7 +48,7 @@ class ScheduleAddSheet extends HookConsumerWidget {
     // Borderless fields: the dividers separate the rows instead.
     InputDecoration plain(String hint, TextStyle style) => InputDecoration(
       hintText: hint,
-      hintStyle: style.copyWith(color: AppColors.gray400),
+      hintStyle: style.copyWith(color: scheme.onSurfaceVariant),
       filled: false,
       border: InputBorder.none,
       enabledBorder: InputBorder.none,
@@ -87,86 +91,97 @@ class ScheduleAddSheet extends HookConsumerWidget {
       ),
     );
 
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.9,
-      child: Padding(
-        // Keeps the description and the save button above the keyboard.
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: SizedBox(
-                  height: 48,
-                  child: NavigationToolbar(
-                    leading: IconButton(
-                      tooltip: "닫기",
-                      onPressed: form.close,
-                      icon: const Icon(LucideIcons.x),
-                    ),
-                    middle: Text(
-                      form.editing ? "일정 수정" : "일정 등록",
-                      style: text.titleMedium,
+    return AppLeaveGuard(
+      dirty: form.dirty,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.9,
+        child: Padding(
+          // Keeps the description and the save button above the keyboard.
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 손잡이가 없으니 위를 조금 띄운다.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.sm,
+                    AppSpacing.md,
+                    AppSpacing.sm,
+                    0,
+                  ),
+                  child: SizedBox(
+                    height: 48,
+                    child: NavigationToolbar(
+                      leading: IconButton(
+                        tooltip: "닫기",
+                        onPressed: form.close,
+                        icon: const Icon(LucideIcons.x),
+                      ),
+                      middle: Text(
+                        form.editing ? "일정 수정" : "일정 등록",
+                        style: text.titleMedium,
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: TextField(
-                  controller: form.title,
-                  textInputAction: TextInputAction.next,
-                  style: text.titleLarge,
-                  decoration: plain("제목", text.titleLarge!),
-                ),
-              ),
-
-              const Divider(height: 1),
-
-              dateRow("시작일", form.startLabel, form.pickStart),
-
-              const Divider(height: 1),
-
-              dateRow("종료일", form.endLabel, form.pickEnd),
-
-              const Divider(height: 1),
-
-              // Fills the rest and scrolls inside itself, like a mail body.
-              Expanded(
-                child: Padding(
+                Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xl,
                   ),
                   child: TextField(
-                    controller: form.description,
-                    expands: true,
-                    maxLines: null,
-                    textAlignVertical: TextAlignVertical.top,
-                    style: text.bodyLarge,
-                    decoration: plain("시간, 장소, 준비물 등", text.bodyLarge!),
+                    controller: form.title,
+                    textInputAction: TextInputAction.next,
+                    style: text.titleLarge,
+                    decoration: plain("제목", text.titleLarge!),
                   ),
                 ),
-              ),
 
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppSpacing.sm,
-                  AppSpacing.xl,
-                  AppSpacing.lg,
+                const Divider(height: 1),
+
+                dateRow("시작일", form.startLabel, form.pickStart),
+
+                const Divider(height: 1),
+
+                dateRow("종료일", form.endLabel, form.pickEnd),
+
+                const Divider(height: 1),
+
+                // Fills the rest and scrolls inside itself, like a mail body.
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl,
+                    ),
+                    child: TextField(
+                      controller: form.description,
+                      expands: true,
+                      maxLines: null,
+                      textAlignVertical: TextAlignVertical.top,
+                      style: text.bodyLarge,
+                      decoration: plain("시간, 장소, 준비물 등", text.bodyLarge!),
+                    ),
+                  ),
                 ),
-                child: FilledButton(
-                  onPressed: form.canSave ? form.save : null,
-                  child: const Text("저장"),
+
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.sm,
+                    AppSpacing.xl,
+                    AppSpacing.lg,
+                  ),
+                  child: FilledButton(
+                    onPressed: form.canSave ? form.save : null,
+                    child: const Text("저장"),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

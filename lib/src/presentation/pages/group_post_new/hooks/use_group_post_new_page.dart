@@ -11,11 +11,13 @@ import "../view_models/view_models.dart";
 /// 글쓰기 폼. 제목은 앞뒤 공백을 빼고 비어 있지 않아야 올릴 수 있다 (본문은 없어도
 /// 된다). [sending]은 올리는 동안 true. [send]는 올릴 수 있을 때만 있다 (아니면
 /// null, 버튼이 꺼진다). 올리면 스낵바를 띄우고 true를 돌려주며 닫는다.
+/// [dirty]는 제목이나 본문을 적었는지 (나가기 전에 묻는다).
 ({
   TextEditingController titleInput,
   TextEditingController descriptionInput,
   bool sending,
   VoidCallback? send,
+  bool dirty,
 })
 useGroupPostNewPage(WidgetRef ref, int groupId) {
   final context = useContext();
@@ -33,8 +35,10 @@ useGroupPostNewPage(WidgetRef ref, int groupId) {
 
   final viewModel = ref.read(provider.notifier);
 
-  // 제목을 입력할 때마다 다시 그려서 올리기 버튼이 입력을 따라간다.
-  useListenable(titleInput);
+  // 입력할 때마다 다시 그려서 올리기 버튼과 나가기 확인이 입력을 따라간다.
+  useListenable(
+    useMemoized(() => Listenable.merge([titleInput, descriptionInput])),
+  );
 
   final title = titleInput.text.trim();
 
@@ -66,5 +70,6 @@ useGroupPostNewPage(WidgetRef ref, int groupId) {
     descriptionInput: descriptionInput,
     sending: sending.value,
     send: title.isNotEmpty && !sending.value ? send : null,
+    dirty: title.isNotEmpty || descriptionInput.text.trim().isNotEmpty,
   );
 }
