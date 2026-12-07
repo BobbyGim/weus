@@ -45,30 +45,9 @@ class SignInPage extends HookConsumerWidget {
                         Expanded(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            // 스플래시처럼 로고 마크 아래에 워드마크 "WeUs".
-                            // dev·staging은 7번 누르면 테스트 계정이 채워진다.
-                            child: GestureDetector(
-                              onTap: form.onLogoTap,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Image.asset(
-                                    "assets/image/logo_mark.png",
-                                    height: 88,
-                                    excludeFromSemantics: true,
-                                  ),
-
-                                  const SizedBox(height: AppSpacing.lg),
-
-                                  Text(
-                                    "WeUs",
-                                    style: text.displaySmall!.copyWith(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            child: SignInLogo(
+                              email: form.email,
+                              password: form.password,
                             ),
                           ),
                         ),
@@ -124,37 +103,41 @@ class SignInPage extends HookConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const SizedBox(height: AppSpacing.xxl),
+                      // 소셜 로그인이 연결되기 전에는 "또는"과 버튼을 통째로 숨긴다.
+                      if (form.social case final onSocial?) ...[
+                        const SizedBox(height: AppSpacing.xxl),
 
-                      Row(
-                        children: [
-                          const Expanded(child: Divider()),
+                        Row(
+                          children: [
+                            const Expanded(child: Divider()),
 
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.md,
-                            ),
-                            child: Text(
-                              "또는",
-                              style: text.bodySmall!.copyWith(
-                                color: AppColors.gray400,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                              ),
+                              child: Text(
+                                "또는",
+                                style: text.bodySmall!.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
 
-                          const Expanded(child: Divider()),
+                            const Expanded(child: Divider()),
+                          ],
+                        ),
+
+                        const SizedBox(height: AppSpacing.xxl),
+
+                        SocialSignInButton.kakao(onPressed: onSocial),
+
+                        // 국내 앱들처럼 Apple 로그인은 iOS에서만.
+                        if (Theme.of(context).platform ==
+                            TargetPlatform.iOS) ...[
+                          const SizedBox(height: AppSpacing.sm),
+
+                          SocialSignInButton.apple(onPressed: onSocial),
                         ],
-                      ),
-
-                      const SizedBox(height: AppSpacing.xxl),
-
-                      SocialSignInButton.kakao(onPressed: form.notReady),
-
-                      // 국내 앱들처럼 Apple 로그인은 iOS에서만.
-                      if (Theme.of(context).platform == TargetPlatform.iOS) ...[
-                        const SizedBox(height: AppSpacing.sm),
-
-                        SocialSignInButton.apple(onPressed: form.notReady),
                       ],
 
                       const SizedBox(height: AppSpacing.lg),

@@ -96,7 +96,7 @@ class ScheduleSheet extends HookConsumerWidget {
                       Text(
                         "일정을 등록해보세요",
                         style: text.bodySmall!.copyWith(
-                          color: AppColors.gray400,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ],

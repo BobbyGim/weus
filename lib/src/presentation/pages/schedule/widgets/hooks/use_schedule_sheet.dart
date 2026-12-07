@@ -4,6 +4,7 @@ import "package:go_router/go_router.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:weus/src/data/data.dart";
 import "package:weus/src/domain/domain.dart";
+import "package:weus/src/presentation/widgets/widgets.dart";
 
 /// Tracks whether the schedule list still has content below what is showing,
 /// from the list's own notifications (first layout and every scroll).
@@ -26,25 +27,15 @@ useScheduleSheet(WidgetRef ref, List<Schedule> schedules) {
   final deleted = useState(<int>{});
 
   Future<void> delete(Schedule schedule) async {
-    final confirmed = await showCupertinoModalPopup<bool>(
-      context: context,
-      builder: (context) => CupertinoActionSheet(
-        message: const Text("삭제한 일정은 되돌릴 수 없어요. 삭제하시겠습니까?"),
-        actions: [
-          CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text("삭제"),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text("취소"),
-        ),
-      ),
+    // 일정 상세의 삭제와 같은 확인 시트.
+    final ok = await showAppConfirmSheet(
+      context,
+      title: "일정 삭제",
+      message: "삭제한 일정은 되돌릴 수 없어요.",
+      action: "삭제",
     );
 
-    if (confirmed != true) return;
+    if (!ok) return;
 
     await ref.read(schedulesProvider.notifier).remove(schedule.id);
 

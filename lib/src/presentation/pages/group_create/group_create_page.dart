@@ -104,6 +104,7 @@ class GroupCreatePage extends HookConsumerWidget {
                               categories: form.options,
                               selected: form.categories,
                               onToggle: form.toggleCategory,
+                              onRetry: form.retryOptions,
                             ),
                           ),
 
@@ -121,12 +122,12 @@ class GroupCreatePage extends HookConsumerWidget {
                       ),
 
                       // iOS: 왼쪽 가장자리에서 끌면 이전 단계로.
-                      if (form.edgeSwipe case final swipe?)
-                        GroupCreateEdgeSwipe(
-                          onUpdate: swipe.update,
-                          onEnd: swipe.end,
-                          onCancel: swipe.cancel,
-                        ),
+                      GroupCreateEdgeSwipe(
+                        pages: form.pages,
+                        step: form.step,
+                        onBack: form.back,
+                        onClose: form.close,
+                      ),
                     ],
                   ),
                 ),

@@ -98,7 +98,10 @@ class ScheduleDayCell extends StatelessWidget {
         width: double.infinity,
         margin: const EdgeInsets.only(bottom: 2),
         decoration: BoxDecoration(
-          color: l.isShared ? scheme.tertiary : scheme.primary,
+          // 하루짜리 라벨과 같은 연한 배경 + 진한 글씨 (진한 배경에 흰 글씨는 대비가 모자랐다).
+          color: l.isShared
+              ? scheme.tertiaryContainer
+              : scheme.primaryContainer,
           borderRadius: BorderRadius.horizontal(
             left: Radius.circular(opens ? 4 : 0),
             right: Radius.circular(closes ? 4 : 0),
@@ -127,7 +130,9 @@ class ScheduleDayCell extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: labelStyle.copyWith(
-                    color: l.isShared ? scheme.onTertiary : scheme.onPrimary,
+                    color: l.isShared
+                        ? scheme.onTertiaryContainer
+                        : scheme.onPrimaryContainer,
                   ),
                 ),
               );

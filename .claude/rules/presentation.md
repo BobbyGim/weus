@@ -91,6 +91,7 @@ final (:current, :options) = useBanner();
 
 - **파일**: 훅마다 파일을 따로 만든다. `Banner` 위젯의 훅은 `use_banner.dart`의 `useBanner()`.
 - **위치**: 페이지 훅은 `pages/<page>/hooks/`, 위젯 훅은 그 위젯 옆의 `hooks/`.
+- **한 위젯만 쓰는 로직은 그 위젯 훅으로**: 페이지 훅이 계산해서 위젯 하나에만 넘기는 상태·콜백·제스처 처리는 그 위젯 옆 `widgets/hooks/use_<widget>.dart`로 옮기고, 위젯이 직접 훅을 부른다 (`HookWidget`/`HookConsumerWidget`). 페이지는 위젯에 재료(컨트롤러, 현재 값, `onBack` 같은 콜백)만 넘긴다. 예: 그룹 만들기의 가장자리 끌기는 `GroupCreateEdgeSwipe`가 `useGroupCreateEdgeSwipe`를 부른다. 페이지도 같은 값이 필요하면 페이지 훅에 둔다.
 - **반환**: 값이 여러 개면 named record로 반환한다.
 - **컨트롤러**: `PageController`, `ScrollController` 등은 훅 안에서 만들어 반환한다 (`useMemoized(X.new)`, `usePageController()`). `build()`에서 만들거나 페이지에서 내려주지 않는다.
 - **context**가 필요하면 `useContext()`를 쓴다.

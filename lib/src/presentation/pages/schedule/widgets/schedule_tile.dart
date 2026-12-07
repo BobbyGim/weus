@@ -94,7 +94,7 @@ class ScheduleTile extends StatelessWidget {
                     child: IconButton(
                       onPressed: onDelete,
                       tooltip: "일정 삭제",
-                      color: AppColors.gray400,
+                      color: scheme.onSurfaceVariant,
                       icon: const Icon(LucideIcons.trash2, size: 18),
                     ),
                   ),
@@ -105,7 +105,7 @@ class ScheduleTile extends StatelessWidget {
                   child: Icon(
                     isShared ? LucideIcons.users : LucideIcons.pencil,
                     size: 18,
-                    color: isShared ? scheme.tertiary : AppColors.gray400,
+                    color: isShared ? scheme.tertiary : scheme.onSurfaceVariant,
                     semanticLabel: isShared ? "공동일정" : "수정 가능",
                   ),
                 ),

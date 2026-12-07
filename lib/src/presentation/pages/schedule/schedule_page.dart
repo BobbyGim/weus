@@ -1,10 +1,7 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
-import "package:table_calendar/table_calendar.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
-import "package:weus/src/utils/utils.dart";
 
 import "hooks/hooks.dart";
 import "widgets/widgets.dart";
@@ -34,75 +31,35 @@ class SchedulePage extends HookConsumerWidget {
 
     final text = Theme.of(context).textTheme;
 
-    final weekdayStyle = text.labelSmall!.copyWith(color: AppColors.gray400);
-
-    final calendar = Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: TableCalendar(
-        locale: "ko_KR",
-        firstDay: DateTime.utc(2020),
-        lastDay: DateTime.utc(2035, 12, 31),
-        focusedDay: schedule.focusedDay,
-        currentDay: schedule.today,
-        selectedDayPredicate: (day) => isSameDay(day, schedule.selectedDay),
-        onDaySelected: schedule.onDaySelected,
-        onPageChanged: schedule.onPageChanged,
-        availableCalendarFormats: const {CalendarFormat.month: ""},
-        weekendDays: const [DateTime.sunday],
-        // The 6 week rows share all the height the page has, in every
-        // month.
-        shouldFillViewport: true,
-        sixWeekMonthsEnforced: true,
-        daysOfWeekHeight: 32,
-        headerStyle: HeaderStyle(
-          titleCentered: true,
-          titleTextStyle: text.titleLarge!,
-          leftChevronIcon: Icon(
-            LucideIcons.chevronLeft,
-            color: scheme.onSurface,
-          ),
-          rightChevronIcon: Icon(
-            LucideIcons.chevronRight,
-            color: scheme.onSurface,
-          ),
-        ),
-        daysOfWeekStyle: DaysOfWeekStyle(
-          weekdayStyle: weekdayStyle,
-          weekendStyle: weekdayStyle.copyWith(color: scheme.error),
-        ),
-        calendarStyle: const CalendarStyle(outsideDaysVisible: false),
-        calendarBuilders: CalendarBuilders(
-          // table_calendar has one weekend style (Sunday, red), so
-          // Saturday gets its blue here; null falls back to the default.
-          dowBuilder: (context, day) => day.weekday != DateTime.saturday
-              ? null
-              : Center(
-                  child: Text(
-                    formatWeekday(day),
-                    style: weekdayStyle.copyWith(color: scheme.primary),
-                  ),
-                ),
-          // Every day cell is ours: number on top, schedule titles under.
-          prioritizedBuilder: (context, day, _) => ScheduleDayCell(
-            day: day,
-            labels: schedule.labelsOn(day),
-            isToday: isSameDay(day, schedule.today),
-            isSelected: isSameDay(day, schedule.selectedDay),
-          ),
-        ),
-      ),
-    );
-
     return Column(
       children: [
         const AppHeader(),
 
-        Expanded(
+        if (schedule.retryShared case final retry?)
+          Padding(
+            padding: const EdgeInsets.only(left: AppSpacing.xl),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    "공동일정을 불러오지 못했어요",
+                    style: text.bodyMedium!.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+
+                TextButton(onPressed: retry, child: const Text("다시 시도")),
+              ],
+            ),
+          ),
+
+        const Expanded(
           child: Stack(
             children: [
-              AppEntrance(path: "/schedule", child: calendar),
+              AppEntrance(path: "/schedule", child: ScheduleCalendar()),
 
-              const Positioned(
+              Positioned(
                 right: AppSpacing.lg,
                 bottom: AppSpacing.lg,
                 child: AppEntrance(
