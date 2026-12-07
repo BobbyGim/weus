@@ -15,6 +15,19 @@ paths:
 - 헤더(AppBar) 아이콘 버튼의 크기·여백은 `app_theme.dart`의 `appBarTheme`(아이콘 24: Material·Lucide 표준, `leadingWidth: 80`, `actionsPadding` 오른쪽 16)이 정한다. 그룹 홈 위 버튼(`GroupHeroButton`, 44 버튼·24 아이콘·가장자리 16)과 같은 위치다. `leading`·`actions`의 `IconButton`에 `size`·`iconSize`·여백 `SizedBox`·`leadingWidth`를 따로 주지 않는다.
 - Font: Pretendard (400/500/600/700/800/900, `assets/fonts/`, OFL license alongside) is the theme default via `ThemeData(fontFamily: 'Pretendard')`. Other weights fall back to synthesized ones. Every `TextTheme` style sets `FontFeature.tabularFigures()` (all digits same width, app-wide) — keep it when adding styles.
 
+## HCI (화면을 설계할 때)
+
+화면·위젯을 만들거나 고칠 때 사람이 실제로 쓰는 상황을 기준으로 판단한다. 아래를 지키지 못하면 이유를 답변에 적는다.
+
+- **누르기 쉬움 (Fitts)**: 터치 영역은 44×44pt 이상. 자주 누르는 주 버튼은 크게, 엄지가 닿는 화면 아래쪽에 둔다. 큰 요소(카드, 타이머 원 등)는 전체를 누를 수 있게 한다.
+- **고르기 쉬움 (Hick)**: 한 화면에 주 행동(`FilledButton`)은 하나. 선택지가 많으면 묶거나 단계로 나누고, 자주 쓰는 것을 먼저 둔다.
+- **피드백**: 누르면 즉시(100ms 안) 눈에 보이는 반응이 있어야 한다. 1초 넘는 작업은 로딩을 보여 주고, 끝나면 결과(성공·실패)를 알린다.
+- **기억보다 알아보기**: 아이콘만으로 뜻이 애매하면 텍스트 라벨을 붙인다. 현재 상태(재생 중, 선택됨 등)는 색·라벨로 화면에 드러낸다.
+- **실수 막기**: 삭제·나가기처럼 되돌릴 수 없는 행동은 확인을 받거나 되돌리기를 준다. 위험한 버튼은 주 버튼과 떨어뜨리고 색으로 구분한다.
+- **일관성**: 같은 동작은 앱 어디서나 같은 위치·모양·문구로. 새 패턴을 만들기 전에 기존 화면의 방식을 따른다.
+- **접근성**: 텍스트 대비 4.5:1 이상, 시스템 글자 크기를 키워도 깨지지 않게. 아이콘 버튼엔 `tooltip`이나 `Semantics` 라벨을 달고, 매초 바뀌는 값은 스크린 리더가 반복해 읽지 않게 막는다.
+- **부담 줄이기**: 한 화면엔 한 가지 목적. 필요한 정보만 보이고 나머지는 다음 단계나 상세 화면으로 미룬다.
+
 ## Naming
 
 - 화면은 **Page**라고 부른다: `LoginPage` (`LoginView`, `LoginScreen`은 쓰지 않음). 파일은 `pages/<page>/<page>_page.dart`.
