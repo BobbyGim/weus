@@ -10,5 +10,13 @@ class MyInfoViewModel extends _$MyInfoViewModel {
   @override
   Future<Profile?> build() => ref.watch(myProfileProvider.future);
 
+  /// 실패하면 [ProfileFailure] 또는 네트워크 오류를 던진다.
+  Future<void> changeNickname(String nickname) async {
+    await ref.read(profileRepositoryProvider).updateNickname(nickname);
+
+    // 마이페이지 카드도 같은 프로필을 보므로 함께 새로 불러온다.
+    ref.invalidate(myProfileProvider);
+  }
+
   Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
 }
