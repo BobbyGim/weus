@@ -30,7 +30,7 @@ class AppFieldSuffix extends StatelessWidget {
             icon: const Icon(
               LucideIcons.circleX,
               size: 20,
-              color: AppColors.gray400,
+              color: AppColors.gray600,
             ),
           ),
 
@@ -41,7 +41,7 @@ class AppFieldSuffix extends StatelessWidget {
             icon: Icon(
               obscure ? LucideIcons.eye : LucideIcons.eyeOff,
               size: 20,
-              color: AppColors.gray400,
+              color: AppColors.gray600,
             ),
           ),
       ],

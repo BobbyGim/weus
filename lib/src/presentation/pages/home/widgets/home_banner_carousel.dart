@@ -41,22 +41,29 @@ class HomeBannerCarousel extends HookConsumerWidget {
           carouselController: banner.controller,
           options: banner.options,
           items: [
-            for (final b in banners)
+            for (final (i, b) in banners.indexed)
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: banner.sidePadding),
-                child: GestureDetector(
-                  onTap: () => banner.onTap(b),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: CachedNetworkImage(
-                      imageUrl: b.imageUrl,
-                      fit: BoxFit.cover,
-                      width: .infinity,
-                      // 받아지면 서서히 나타나지 않고 바로 보인다.
-                      fadeInDuration: Duration.zero,
-                      fadeOutDuration: Duration.zero,
-                      placeholder: (_, _) => placeholder,
-                      errorWidget: (_, _, _) => placeholder,
+                // 배너 글자는 이미지 안에 있어 스크린 리더가 못 읽으니, 몇 번째 배너인지와
+                // 누를 수 있는지라도 알린다.
+                // shortcut: 배너 데이터에 제목(대체 텍스트)이 생기면 그걸 label로.
+                child: Semantics(
+                  button: b.linkUrl != null,
+                  label: "배너 ${i + 1}/${banners.length}",
+                  child: GestureDetector(
+                    onTap: () => banner.onTap(b),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: CachedNetworkImage(
+                        imageUrl: b.imageUrl,
+                        fit: BoxFit.cover,
+                        width: .infinity,
+                        // 받아지면 서서히 나타나지 않고 바로 보인다.
+                        fadeInDuration: Duration.zero,
+                        fadeOutDuration: Duration.zero,
+                        placeholder: (_, _) => placeholder,
+                        errorWidget: (_, _, _) => placeholder,
+                      ),
                     ),
                   ),
                 ),

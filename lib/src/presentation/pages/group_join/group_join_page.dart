@@ -86,7 +86,11 @@ class GroupJoinPage extends HookConsumerWidget {
                                 const SizedBox(height: AppSpacing.xs),
 
                                 Text(
-                                  "멤버 ${found.memberCount}명",
+                                  [
+                                    "멤버 ${found.memberCount}명",
+                                    if (found.isMember) "이미 참여한 그룹이에요",
+                                    if (found.isPending) "가입 신청 대기 중이에요",
+                                  ].join(" · "),
                                   style: text.bodyMedium!.copyWith(
                                     color: scheme.onSurfaceVariant,
                                   ),
@@ -115,16 +119,18 @@ class GroupJoinPage extends HookConsumerWidget {
                           onPressed: form.find,
                           child: const Text("그룹 찾기"),
                         )
+                      else if (found.isMember || found.isPending)
+                        // 꺼진 버튼에 상태만 보이면 갈 곳이 없어서, 그 그룹이 있는 그룹 탭으로 보낸다.
+                        FilledButton(
+                          onPressed: form.openGroups,
+                          child: Text(
+                            found.isMember ? "내 그룹 목록에서 보기" : "신청 내역 보기",
+                          ),
+                        )
                       else
                         FilledButton(
                           onPressed: form.send,
-                          child: Text(
-                            found.isMember
-                                ? "이미 참여한 그룹이에요"
-                                : found.isPending
-                                ? "가입 신청 대기 중이에요"
-                                : "가입 신청",
-                          ),
+                          child: const Text("가입 신청"),
                         ),
                     ],
                   ),

@@ -122,7 +122,36 @@ useGroupSettingsPage(WidgetRef ref, int groupId, String? requested) {
     showAppSnackBar(context, "${member.name}님을 내보냈어요");
   }
 
+  // 공개로 바꾸면 그룹 찾기에 누구나 보이게 되니 그때만 묻는다.
+  Future<void> setPublic(bool isPublic) async {
+    if (isPublic) {
+      final ok = await showAppConfirmSheet(
+        context,
+        title: "공개 그룹으로 바꿀까요?",
+        message: "그룹 찾기에서 누구나 이 그룹을 보고 가입 신청할 수 있어요.",
+        action: "공개로 바꾸기",
+        destructive: false,
+      );
+
+      if (!ok) return;
+    }
+
+    await run(() => viewModel.setPublic(isPublic));
+  }
+
   Future<void> decide(JoinRequest request, {required bool approve}) async {
+    // 거절은 되돌릴 수 없어서 묻는다. 수락은 바로.
+    if (!approve) {
+      final ok = await showAppConfirmSheet(
+        context,
+        title: "${request.name}님의 가입 신청을 거절할까요?",
+        message: "거절한 뒤에도 다시 가입 신청할 수 있어요.",
+        action: "거절",
+      );
+
+      if (!ok) return;
+    }
+
     final done = await run(
       () => approve
           ? viewModel.approve(request.id)
@@ -147,7 +176,7 @@ useGroupSettingsPage(WidgetRef ref, int groupId, String? requested) {
     busy: busy,
     deletes: deletes,
     copyCode: copyCode,
-    setPublic: (isPublic) => run(() => viewModel.setPublic(isPublic)),
+    setPublic: setPublic,
     decide: decide,
     remove: remove,
     leave: leave,

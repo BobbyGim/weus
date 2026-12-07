@@ -61,14 +61,17 @@ class GroupPostTile extends StatelessWidget {
 
             const SizedBox(width: AppSpacing.md),
 
+            // 크기를 고정하지 않고 최소만 둬서, 큰 글씨에서도 숫자·"댓글"이 넘치지 않게.
             Container(
-              width: 52,
-              height: 52,
+              constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(AppSpacing.xs),
               decoration: BoxDecoration(
                 color: scheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(

@@ -16,6 +16,7 @@ class GroupFormFields extends StatelessWidget {
     this.categories = const [],
     this.selected = const [],
     this.onToggleCategory,
+    this.onRetryCategories,
     this.fillDescription = false,
   });
 
@@ -33,6 +34,9 @@ class GroupFormFields extends StatelessWidget {
 
   final ValueChanged<String>? onToggleCategory;
 
+  /// 카테고리를 불러오지 못했을 때만 있다 ([GroupCategoryChips.onRetry]).
+  final VoidCallback? onRetryCategories;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -43,7 +47,9 @@ class GroupFormFields extends StatelessWidget {
       color: scheme.onSurfaceVariant,
     );
 
-    final countStyle = text.labelMedium!.copyWith(color: AppColors.gray400);
+    final countStyle = text.labelMedium!.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     // 글자 수 (이모지 같은 글자도 한 글자로).
     Widget length(TextEditingController controller, int max) =>
@@ -137,6 +143,7 @@ class GroupFormFields extends StatelessWidget {
               categories: categories,
               selected: selected,
               onToggle: onToggle,
+              onRetry: onRetryCategories,
             ),
           ),
 

@@ -262,15 +262,17 @@ ThemeData get appTheme => ThemeData(
         size: 24,
         color: states.contains(WidgetState.selected)
             ? _scheme.secondary
-            : AppColors.gray400,
+            : AppColors.gray600,
       ),
     ),
+    // 선택 안 된 탭도 읽히게 gray600(대비 약 6:1). 선택은 색에 더해 굵기로도 구분한다.
     labelTextStyle: WidgetStateProperty.resolveWith(
-      (states) => _textTheme.labelSmall?.copyWith(
-        color: states.contains(WidgetState.selected)
-            ? _scheme.secondary
-            : AppColors.gray400,
-      ),
+      (states) => states.contains(WidgetState.selected)
+          ? _textTheme.labelSmall?.copyWith(
+              color: _scheme.secondary,
+              fontWeight: FontWeight.w700,
+            )
+          : _textTheme.labelSmall?.copyWith(color: AppColors.gray600),
     ),
   ),
 

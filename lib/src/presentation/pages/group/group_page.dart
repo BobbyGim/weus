@@ -116,16 +116,17 @@ class GroupPage extends HookConsumerWidget {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
+                      TextButton.icon(
                         onPressed: page.openExplore,
-                        tooltip: "그룹 찾기",
-                        icon: const Icon(LucideIcons.search, size: 22),
+                        icon: const Icon(LucideIcons.search, size: 20),
+                        label: const Text("그룹 찾기"),
                       ),
 
-                      IconButton(
+                      // 티켓 아이콘만으로는 "초대 코드"가 떠오르지 않아 글자를 붙인다.
+                      TextButton.icon(
                         onPressed: page.openJoin,
-                        tooltip: "코드로 참여",
-                        icon: const Icon(LucideIcons.ticket, size: 22),
+                        icon: const Icon(LucideIcons.ticket, size: 20),
+                        label: const Text("코드 참여"),
                       ),
                     ],
                   ),
@@ -174,24 +175,28 @@ class GroupPage extends HookConsumerWidget {
 
     return TabScrollReset(
       path: "/group",
-      child: Stack(
-        children: [
-          Positioned.fill(child: body),
+      child: AppLoadingOverlay(
+        loading: page.busy,
+        label: "신청 취소 중",
+        child: Stack(
+          children: [
+            Positioned.fill(child: body),
 
-          Positioned(
-            right: AppSpacing.lg,
-            bottom: AppSpacing.lg,
-            child: AppEntrance(
-              path: "/group",
-              index: 1,
-              child: AppFab(
-                icon: LucideIcons.plus,
-                tooltip: "그룹 만들기",
-                onPressed: page.openCreate,
+            Positioned(
+              right: AppSpacing.lg,
+              bottom: AppSpacing.lg,
+              child: AppEntrance(
+                path: "/group",
+                index: 1,
+                child: AppFab(
+                  icon: LucideIcons.plus,
+                  tooltip: "그룹 만들기",
+                  onPressed: page.openCreate,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

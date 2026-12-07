@@ -41,9 +41,14 @@ class GroupSettingsRequestTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextButton(onPressed: onReject, child: const Text("거절")),
+          // 되돌릴 수 없는 쪽이라 빨간색으로, 수락과 손가락 하나 이상 떨어뜨린다.
+          TextButton(
+            onPressed: onReject,
+            style: TextButton.styleFrom(foregroundColor: scheme.error),
+            child: const Text("거절"),
+          ),
 
-          const SizedBox(width: AppSpacing.xs),
+          const SizedBox(width: AppSpacing.md),
 
           // 목록 줄 안이라 기본 버튼(52 높이)보다 작게.
           FilledButton.tonal(

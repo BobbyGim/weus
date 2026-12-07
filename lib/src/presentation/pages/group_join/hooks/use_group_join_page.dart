@@ -12,13 +12,15 @@ import "../view_models/view_models.dart";
 /// (코드를 바꾸면 null). [loading]은 찾거나 신청하는 동안 true.
 /// [find]는 8자리를 다 쳤고 요청 중이 아닐 때만, [send](가입 신청)는 요청 중이
 /// 아닐 때, 그리고 이미 가입·신청한 그룹이 아닐 때만 있다 (아니면 null, 버튼이 꺼진다).
-/// 신청하면 스낵바를 띄우고 닫는다.
+/// 신청하면 스낵바를 띄우고 닫는다. [openGroups]는 이미 가입·신청한 그룹일 때
+/// 막다른 길이 되지 않게 그룹 탭(내 그룹과 신청 내역이 있는 곳)으로 간다.
 ({
   TextEditingController input,
   GroupPreview? found,
   bool loading,
   VoidCallback? find,
   VoidCallback? send,
+  VoidCallback openGroups,
 })
 useGroupJoinPage(WidgetRef ref) {
   final context = useContext();
@@ -84,5 +86,6 @@ useGroupJoinPage(WidgetRef ref) {
     send: loading || found == null || found.isMember || found.isPending
         ? null
         : send,
+    openGroups: () => context.go("/group"),
   );
 }

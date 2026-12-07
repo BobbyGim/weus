@@ -22,20 +22,13 @@ class GroupExplorePage extends HookConsumerWidget {
 
     final text = Theme.of(context).textTheme;
 
-    Widget message(String label, {Widget? action}) => Center(
+    Widget message(String label) => Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: text.bodyLarge!.copyWith(color: scheme.onSurfaceVariant),
-            ),
-
-            ?action,
-          ],
+        child: Text(
+          label,
+          textAlign: TextAlign.center,
+          style: text.bodyLarge!.copyWith(color: scheme.onSurfaceVariant),
         ),
       ),
     );
@@ -81,9 +74,8 @@ class GroupExplorePage extends HookConsumerWidget {
           ),
         ),
 
-      null when page.results.hasError => message(
-        "그룹을 불러오지 못했어요",
-        action: TextButton(onPressed: page.refresh, child: const Text("다시 시도")),
+      null when page.results.hasError => Center(
+        child: AppRetry(message: "그룹을 불러오지 못했어요", onRetry: page.refresh),
       ),
 
       null => const Center(child: CircularProgressIndicator()),

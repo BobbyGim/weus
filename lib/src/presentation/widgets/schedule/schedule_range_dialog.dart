@@ -31,7 +31,9 @@ class ScheduleRangeDialog extends HookWidget {
 
     final text = Theme.of(context).textTheme;
 
-    final weekdayStyle = text.labelSmall!.copyWith(color: AppColors.gray400);
+    final weekdayStyle = text.labelSmall!.copyWith(
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
+    );
 
     final edge = BoxDecoration(color: scheme.primary, shape: BoxShape.circle);
 
