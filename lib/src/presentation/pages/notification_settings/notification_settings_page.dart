@@ -33,10 +33,14 @@ class NotificationSettingsPage extends HookWidget {
 
                 const Divider(),
 
-                SwitchListTile(
-                  title: const Text("일정 알림"),
-                  value: settings.schedule,
-                  onChanged: settings.onScheduleChanged,
+                // shortcut: 일정 알림을 보내고 설정을 저장할 곳이 아직 없어 꺼 둔다,
+                // 생기면 NotificationSettingsViewModel에서 켜고 끈다.
+                // 눌러도 저장되지 않는 스위치를 켜진 것처럼 보이지 않게 한다.
+                const SwitchListTile(
+                  title: Text("일정 알림"),
+                  subtitle: Text("준비 중이에요"),
+                  value: false,
+                  onChanged: null,
                 ),
               ],
             ),
