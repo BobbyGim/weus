@@ -40,7 +40,7 @@ class GroupVisibilityOption extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.lg),
       side: selected
-          ? BorderSide(color: scheme.secondary, width: 1.5)
+          ? BorderSide(color: scheme.primary, width: 1.5)
           : BorderSide(color: scheme.outlineVariant),
     );
 
@@ -69,9 +69,7 @@ class GroupVisibilityOption extends StatelessWidget {
                   child: Icon(
                     icon,
                     size: 20,
-                    color: selected
-                        ? scheme.secondary
-                        : scheme.onSurfaceVariant,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                 ),
 
@@ -110,7 +108,7 @@ class GroupVisibilityOption extends StatelessWidget {
                 Icon(
                   selected ? LucideIcons.circleCheck : LucideIcons.circle,
                   size: 22,
-                  color: selected ? scheme.secondary : scheme.outline,
+                  color: selected ? scheme.primary : scheme.outline,
                 ),
               ],
             ),

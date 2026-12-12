@@ -3,7 +3,7 @@ import "package:weus/src/domain/domain.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/utils/utils.dart";
 
-/// 글 작성자 한 줄: 이니셜 원, 이름, 작성 시각. 내 글은 이니셜이 파란색.
+/// 글 작성자 한 줄: 이니셜 원, 이름, 작성 시각. 내 글은 이니셜 바탕이 primary 면.
 /// [radius]는 이니셜 원 크기.
 class GroupPostAuthor extends StatelessWidget {
   const GroupPostAuthor({super.key, required this.post, this.radius = 14});

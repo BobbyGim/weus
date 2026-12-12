@@ -1,6 +1,6 @@
 import "package:material_ui/material_ui.dart";
 
-/// 화면 오른쪽 아래의 둥근 파란 버튼 (그룹 만들기, 글쓰기, 일정 등록).
+/// 화면 오른쪽 아래의 둥근 primary(검정) 버튼 (그룹 만들기, 글쓰기, 일정 등록).
 /// [child]를 주면 [icon] 대신 그린다 (예: 속을 칠한 연필).
 class AppFab extends StatelessWidget {
   const AppFab({

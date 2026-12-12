@@ -46,7 +46,7 @@ class GroupCreatePage extends HookConsumerWidget {
                 builder: (_, value, _) => LinearProgressIndicator(
                   value: value,
                   minHeight: 3,
-                  color: scheme.secondary,
+                  color: scheme.primary,
                   backgroundColor: scheme.surfaceContainerHigh,
                   // 값은 숫자(%)만 되어서 단계는 라벨에 넣는다.
                   semanticsLabel:

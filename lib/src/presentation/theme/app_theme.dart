@@ -168,7 +168,7 @@ ThemeData get appTheme => ThemeData(
     actionsIconTheme: IconThemeData(color: _scheme.onSurface, size: 24),
   ),
 
-  // Primary blue = the one main action on a screen.
+  // 검정 primary = 화면의 주 행동 하나.
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       minimumSize: _buttonSize,
@@ -237,20 +237,22 @@ ThemeData get appTheme => ThemeData(
     side: .none,
     showCheckmark: false,
     backgroundColor: _scheme.surfaceContainer,
-    selectedColor: _scheme.secondary,
-    // 고른 칩(ink 배경)은 흰 글씨. FilterChip은 secondaryLabelStyle을 안 써서
-    // 글자색을 상태로 정한다.
+    selectedColor: _scheme.primary,
+    // 고른 칩(검정 primary 배경)은 흰 secondary 글씨. FilterChip은 secondaryLabelStyle을
+    // 안 써서 글자색을 상태로 정한다.
     labelStyle: _textTheme.labelMedium?.copyWith(
       color: WidgetStateColor.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? Colors.white
+            ? _scheme.secondary
             : _scheme.onSurface,
       ),
     ),
-    secondaryLabelStyle: _textTheme.labelMedium?.copyWith(color: Colors.white),
+    secondaryLabelStyle: _textTheme.labelMedium?.copyWith(
+      color: _scheme.secondary,
+    ),
   ),
 
-  // Selected tab is ink, not blue: blue is reserved for actions.
+  // 고른 탭은 primary(검정).
   navigationBarTheme: NavigationBarThemeData(
     backgroundColor: _scheme.surface,
     elevation: 0,
@@ -261,7 +263,7 @@ ThemeData get appTheme => ThemeData(
       (states) => IconThemeData(
         size: 24,
         color: states.contains(WidgetState.selected)
-            ? _scheme.secondary
+            ? _scheme.primary
             : AppColors.gray600,
       ),
     ),
@@ -269,7 +271,7 @@ ThemeData get appTheme => ThemeData(
     labelTextStyle: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.selected)
           ? _textTheme.labelSmall?.copyWith(
-              color: _scheme.secondary,
+              color: _scheme.primary,
               fontWeight: FontWeight.w700,
             )
           : _textTheme.labelSmall?.copyWith(color: AppColors.gray600),

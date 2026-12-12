@@ -107,7 +107,7 @@ class ScheduleRangeDialog extends HookWidget {
                   rangeEndTextStyle: text.bodyMedium!.copyWith(
                     color: scheme.onPrimary,
                   ),
-                  // Today keeps a blue ring, as on the calendar page.
+                  // Today keeps a primary ring, as on the calendar page.
                   todayDecoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: scheme.primary, width: 1.5),

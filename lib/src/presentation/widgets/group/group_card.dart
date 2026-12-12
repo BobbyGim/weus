@@ -26,7 +26,7 @@ class GroupCard extends StatelessWidget {
 
   final String? badge;
 
-  /// true면 [badge]를 파란색으로 (참여 중), false면 회색 (신청 중).
+  /// true면 [badge]를 primary 색으로 (참여 중), false면 회색 (신청 중).
   final bool badgeHighlighted;
 
   /// 썸네일 왼쪽 위 빨간 숫자 배지. null이나 0이면 숨긴다.

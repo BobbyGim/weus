@@ -158,7 +158,7 @@ class ScheduleDayCell extends StatelessWidget {
         padding: const EdgeInsets.only(top: 4),
         child: Column(
           children: [
-            // Today keeps a blue ring around its number.
+            // Today keeps a primary ring around its number.
             Container(
               width: 28,
               height: 28,

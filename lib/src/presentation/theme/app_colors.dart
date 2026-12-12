@@ -1,13 +1,16 @@
 import "package:material_ui/material_ui.dart";
 
-/// Brand palette. Primary blue is the main accent; ink (secondary) carries
-/// everything else; tertiary mint is a rare second accent (공동일정).
+/// 브랜드 팔레트. primary는 검정(주 행동·선택 상태), secondary는 흰색(검정 위 글씨·면),
+/// 나머지는 회색 단계. tertiary 민트는 드물게 쓰는 두 번째 강조색(공동일정).
 abstract final class AppColors {
-  static const primary = Color(0xFF3182F6);
+  static const primary = Color(0xFF000000);
 
-  static const primaryPressed = Color(0xFF1B64DA);
+  static const primaryPressed = Color(0xFF333333);
 
-  static const primarySoft = Color(0xFFE8F3FF);
+  /// 검정 primary의 옅은 면 (아이콘 바탕, 고른 날 등). 카드(gray100) 위에서도 보이게 한 단계 진하게.
+  static const primarySoft = gray200;
+
+  static const secondary = Color(0xFFFFFFFF);
 
   /// Second accent, mint. Used sparingly (e.g. 공동일정 in the calendar).
   static const tertiary = Color(0xFF13B5A6);
@@ -40,9 +43,9 @@ const appColorScheme = ColorScheme(
   primary: AppColors.primary,
   onPrimary: Colors.white,
   primaryContainer: AppColors.primarySoft,
-  onPrimaryContainer: Color(0xFF0B3A7A),
-  secondary: AppColors.ink,
-  onSecondary: AppColors.paper,
+  onPrimaryContainer: AppColors.primary,
+  secondary: AppColors.secondary,
+  onSecondary: AppColors.primary,
   secondaryContainer: AppColors.gray150,
   onSecondaryContainer: AppColors.ink,
   tertiary: AppColors.tertiary,
@@ -65,7 +68,8 @@ const appColorScheme = ColorScheme(
   outlineVariant: AppColors.gray200,
   inverseSurface: AppColors.ink,
   onInverseSurface: AppColors.gray100,
-  inversePrimary: Color(0xFF90C2FF),
+  // 스낵바(ink 바탕) 버튼 글자색.
+  inversePrimary: AppColors.secondary,
   // No M3 elevation tint: surfaces stay neutral gray.
   surfaceTint: Colors.transparent,
 );
