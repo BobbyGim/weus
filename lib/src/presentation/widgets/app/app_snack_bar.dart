@@ -5,7 +5,13 @@ import "package:weus/src/presentation/theme/theme.dart";
 /// Its look (floating, ink background, 12 radius) comes from `snackBarTheme`.
 ///
 /// [icon] (e.g. `LucideIcons.circleCheck`) goes left of the message.
-void showAppSnackBar(BuildContext context, String message, {IconData? icon}) {
+/// [action]은 오른쪽 버튼 (예: "다시 시도").
+void showAppSnackBar(
+  BuildContext context,
+  String message, {
+  IconData? icon,
+  SnackBarAction? action,
+}) {
   final theme = Theme.of(context);
 
   final content = Row(
@@ -22,5 +28,5 @@ void showAppSnackBar(BuildContext context, String message, {IconData? icon}) {
 
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: content));
+    ..showSnackBar(SnackBar(content: content, action: action));
 }
