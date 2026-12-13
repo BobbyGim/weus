@@ -11,7 +11,7 @@ const _sidePadding = 16.0;
 
 const _imageAspectRatio = 2.0;
 
-/// [banners]는 불러오는 중이면 null, 실패하면 빈 목록 (배너 자리를 숨긴다).
+/// [banners]는 불러오는 중이거나 실패하면 null(빈 자리 유지), 배너가 없으면 빈 목록(자리를 숨긴다).
 /// 시스템의 "동작 줄이기"가 켜져 있으면 자동 넘김을 끈다.
 ({
   List<HomeBanner>? banners,
@@ -59,7 +59,7 @@ useHomeBannerCarousel(WidgetRef ref) {
   }
 
   return (
-    banners: async.hasError ? const [] : async.value,
+    banners: async.value,
     controller: controller,
     current: current.value,
     sidePadding: _sidePadding,

@@ -6,7 +6,8 @@ import "package:material_ui/material_ui.dart";
 import "hooks/hooks.dart";
 
 /// DB(banners)에서 불러온 2:1 홈 배너. 자동으로 넘어가고 이미지 위에 "1 / 3"이 보인다.
-/// 누르면 배너의 링크로 이동한다. 배너가 없거나 못 불러오면 자리를 차지하지 않는다.
+/// 누르면 배너의 링크로 이동한다. 불러오는 중이거나 못 불러오면 빈 자리를 유지하고,
+/// 배너가 하나도 없을 때만 자리를 차지하지 않는다.
 class HomeBannerCarousel extends HookConsumerWidget {
   const HomeBannerCarousel({super.key});
 
