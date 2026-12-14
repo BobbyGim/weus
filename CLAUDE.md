@@ -52,7 +52,8 @@ Remote is `https://BobbyGim@github.com/BobbyGim/weus.git` — the username in th
 
 ## Rules
 
-- UI/UX 작업(화면·위젯 디자인·구현, 리디자인, 애니메이션, 반응형 레이아웃, 테마)을 할 때는 세 스킬을 함께 로드해서 따른다:
+- UI/UX 작업(화면·위젯 디자인·구현, 리디자인, 애니메이션, 반응형 레이아웃, 테마)을 할 때는 네 스킬을 함께 로드해서 따른다:
+  - `apple-design`: Apple HIG 기준 디자인 (개인 스킬 `~/.claude/skills/apple-design/`). 플랫폼 관례·접근성 수치·컴포넌트 규칙은 이 스킬을 우선한다
   - `ui-ux-pro-max:ui-ux-pro-max`: 팔레트·UX 규칙 근거 (Flutter 스택 가이드 기준)
   - `impeccable:impeccable`: AI 티 나는 패턴 점검과 다듬기 (앱 화면은 Operate 모드)
   - `flutter-ui-ux`: Flutter 구현 가이드
