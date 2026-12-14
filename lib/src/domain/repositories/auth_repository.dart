@@ -16,6 +16,9 @@ abstract interface class AuthRepository {
   Future<void> signIn({required String email, required String password});
 
   Future<void> signOut();
+
+  /// 회원 탈퇴. 서버가 받아들여야 이 기기의 토큰을 지운다 (실패하면 로그인 그대로).
+  Future<void> withdraw();
 }
 
 /// 로그인·가입 실패. [message]는 사용자에게 그대로 보여줄 문구다.

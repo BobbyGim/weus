@@ -56,6 +56,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
     await _api.setSession(null);
   }
+
+  // DELETE /auth/me: 계정을 막고 모든 기기의 세션을 끊는다. 남은 accessToken은 여기서 지운다.
+  @override
+  Future<void> withdraw() async {
+    await _api.delete("/auth/me");
+
+    await _api.setSession(null);
+  }
 }
 
 /// 서버 에러를 사용자에게 보여줄 [AuthFailure]로 바꾼다. 문구는 서버가 준다.

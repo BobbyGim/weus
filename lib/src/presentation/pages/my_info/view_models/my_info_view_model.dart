@@ -19,4 +19,7 @@ class MyInfoViewModel extends _$MyInfoViewModel {
   }
 
   Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
+
+  /// 성공하면 로그아웃된 것과 같아 라우터가 로그인 화면으로 보낸다.
+  Future<void> withdraw() => ref.read(authRepositoryProvider).withdraw();
 }
