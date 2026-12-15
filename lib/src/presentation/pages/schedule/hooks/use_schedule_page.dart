@@ -7,13 +7,42 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 
 /// 일정을 아직 못 불러왔으면 [loading] (실패하면 빈 달력).
 /// [add]면 일정 등록 시트를 바로 띄운다.
-({bool loading, VoidCallback? retryShared}) useSchedulePage(
-  WidgetRef ref, {
-  bool add = false,
-}) {
+/// 공동일정을 못 불러왔으면 "다시 시도"가 달린 토스트로 알린다.
+({bool loading}) useSchedulePage(WidgetRef ref, {bool add = false}) {
   final data = ref.watch(schedulesProvider);
 
+  final sharedFailed = ref.watch(sharedSchedulesFailedProvider);
+
   final context = useContext();
+
+  // 다시 받아 로컬 일정과 합치고, 또 실패하면 토스트를 다시 띄운다
+  // (실패 값이 true 그대로라 아래 effect가 다시 돌지 않는다).
+  void warnShared() => showAppSnackBar(
+    context,
+    "공동일정을 불러오지 못했어요",
+    action: SnackBarAction(
+      label: "다시 시도",
+      onPressed: () async {
+        ref.invalidate(schedulesProvider);
+
+        await ref.read(schedulesProvider.future);
+
+        if (context.mounted && ref.read(sharedSchedulesFailedProvider)) {
+          warnShared();
+        }
+      },
+    ),
+  );
+
+  useEffect(() {
+    if (!sharedFailed) return null;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) warnShared();
+    });
+
+    return null;
+  }, [sharedFailed]);
 
   useEffect(() {
     if (!add) return null;
@@ -30,11 +59,5 @@ import "package:weus/src/presentation/widgets/widgets.dart";
     return null;
   }, [add]);
 
-  return (
-    loading: !data.hasValue && !data.hasError,
-    // 공동일정을 못 불러왔을 때만 있다: 다시 받아 로컬 일정과 합친다.
-    retryShared: ref.watch(sharedSchedulesFailedProvider)
-        ? () => ref.invalidate(schedulesProvider)
-        : null,
-  );
+  return (loading: !data.hasValue && !data.hasError);
 }

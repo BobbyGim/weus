@@ -27,34 +27,11 @@ class SchedulePage extends HookConsumerWidget {
       );
     }
 
-    final scheme = Theme.of(context).colorScheme;
-
-    final text = Theme.of(context).textTheme;
-
-    return Column(
+    return const Column(
       children: [
-        const AppHeader(),
+        AppHeader(),
 
-        if (schedule.retryShared case final retry?)
-          Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.xl),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    "공동일정을 불러오지 못했어요",
-                    style: text.bodyMedium!.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-
-                TextButton(onPressed: retry, child: const Text("다시 시도")),
-              ],
-            ),
-          ),
-
-        const Expanded(
+        Expanded(
           child: Stack(
             children: [
               AppEntrance(child: ScheduleCalendar()),
