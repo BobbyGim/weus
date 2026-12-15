@@ -6,6 +6,7 @@ import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
 
 import "hooks/hooks.dart";
+import "widgets/widgets.dart";
 
 class MyInfoPage extends HookConsumerWidget {
   const MyInfoPage({super.key});
@@ -26,60 +27,62 @@ class MyInfoPage extends HookConsumerWidget {
       ),
       body: AppLoadingOverlay(
         loading: page.busy,
-        label: "로그아웃 중",
+        label: page.busyLabel,
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
-            // 소제목과 닉네임은 같은 크기·같은 여백, 색으로만 구분한다.
-            Padding(
-              padding: const EdgeInsets.only(left: AppSpacing.xs),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "닉네임",
-                    style: text.bodyLarge!.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
+            // 이름·이메일은 바꿀 수 없어 수정 버튼이 없다.
+            MyInfoField(label: "이름", value: page.name),
 
-                  Row(
-                    children: [
-                      // 불러오는 동안은 비워 둔다.
-                      Expanded(
-                        child: Text(
-                          page.nickname,
-                          style: text.bodyLarge!.copyWith(
-                            color: const Color(0xFF000000),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
+            const SizedBox(height: AppSpacing.lg),
 
-                      // 기본 48보다 작게(44, 최소 터치 크기) 해 소제목과의 간격이 벌어지지 않게.
-                      IconButton(
-                        onPressed: page.editNickname,
-                        tooltip: "닉네임 수정",
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 44,
-                          minHeight: 44,
-                        ),
-                        icon: Icon(
-                          LucideIcons.pencil,
-                          size: 18,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+            MyInfoField(
+              label: "닉네임",
+              value: page.nickname,
+              // 기본 48보다 작게(44, 최소 터치 크기) 해 소제목과의 간격이 벌어지지 않게.
+              action: IconButton(
+                onPressed: page.editNickname,
+                tooltip: "닉네임 수정",
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                icon: Icon(
+                  LucideIcons.pencil,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
+
+            const SizedBox(height: AppSpacing.lg),
+
+            MyInfoField(label: "이메일", value: page.email),
 
             const SizedBox(height: AppSpacing.xxl),
 
             OutlinedButton(onPressed: page.signOut, child: const Text("로그아웃")),
+
+            const SizedBox(height: AppSpacing.xl),
+
+            // 되돌릴 수 없는 행동이라 로그아웃과 떨어뜨리고 덜 눈에 띄게 둔다.
+            // 글자는 작게, 누르는 영역은 44 높이를 지킨다. 왼쪽은 닉네임과 줄을 맞춘다.
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: page.withdraw,
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.onSurfaceVariant,
+                  textStyle: text.bodySmall,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                  ),
+                  minimumSize: const Size(44, 44),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  overlayColor: Colors.transparent,
+                  splashFactory: NoSplash.splashFactory,
+                ),
+                child: const Text("회원 탈퇴"),
+              ),
+            ),
           ],
         ),
       ),

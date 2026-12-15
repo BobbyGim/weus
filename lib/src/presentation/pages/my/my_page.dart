@@ -37,71 +37,66 @@ class MyPage extends HookConsumerWidget {
 
     final text = Theme.of(context).textTheme;
 
-    return ListView(
-      // 화면에 다 들어가면 스크롤·바운스 없이 고정. 글자를 키우거나 작은 화면에서 넘칠 때만 스크롤.
-      physics: const ClampingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        0,
-        AppSpacing.lg,
-        AppSpacing.lg,
+    // 카드 대신 화면 바탕 위에 줄을 놓고, 섹션 사이는 굵은 회색 띠로 나눈다
+    // (토스·당근 같은 설정 목록 방식).
+    // 탭 헤더의 프로필 버튼에서 push로 여는 전체 화면.
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(fallback: "/"),
+        title: const Text("마이페이지"),
       ),
-      children: [
-        const AppHeader(inset: false),
-
-        const SizedBox(height: AppSpacing.lg),
-
-        // 불러오는 동안은 빈 카드.
-        AppEntrance(
-          child: MyProfileCard(
-            name: page.name,
-            email: page.email,
-            onTap: page.openInfo,
-          ),
-        ),
-
-        // 섹션(제목 + 메뉴 카드)마다 하나씩 차례로 올라온다.
-        for (final (si, s) in _sections.indexed)
+      body: ListView(
+        // 화면에 다 들어가면 스크롤·바운스 없이 고정. 글자를 키우거나 작은 화면에서 넘칠 때만 스크롤.
+        physics: const ClampingScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+        children: [
+          // 불러오는 동안은 이름·이메일 자리가 비어 있다.
           AppEntrance(
-            index: si + 1,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xs,
-                    AppSpacing.xxl,
-                    AppSpacing.xs,
-                    AppSpacing.sm,
-                  ),
-                  child: Text(
-                    s.title,
-                    style: text.titleSmall!.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (final (i, m) in s.menus.indexed) ...[
-                        if (i > 0) const Divider(),
-
-                        MyMenuTile(
-                          icon: m.icon,
-                          label: m.label,
-                          onTap: () => page.openMenu(m.path),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+            child: MyProfileHeader(
+              name: page.name,
+              email: page.email,
+              onTap: page.openInfo,
             ),
           ),
-      ],
+
+          // 섹션(띠 + 제목 + 메뉴)마다 하나씩 차례로 나타난다.
+          for (final (si, s) in _sections.indexed)
+            AppEntrance(
+              index: si + 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ColoredBox(
+                    color: scheme.surfaceContainerLow,
+                    child: const SizedBox(height: AppSpacing.sm),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.xl,
+                      AppSpacing.xl,
+                      AppSpacing.xl,
+                      AppSpacing.xs,
+                    ),
+                    child: Text(
+                      s.title,
+                      style: text.labelMedium!.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+
+                  for (final m in s.menus)
+                    MyMenuTile(
+                      icon: m.icon,
+                      label: m.label,
+                      onTap: () => page.openMenu(m.path),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

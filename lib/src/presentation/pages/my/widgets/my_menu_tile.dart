@@ -24,7 +24,8 @@ class MyMenuTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      minTileHeight: 56,
+      contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       leading: Icon(icon, size: 20, color: scheme.onSurface),
       title: Text(label, style: text.bodyLarge),
       trailing: const Icon(

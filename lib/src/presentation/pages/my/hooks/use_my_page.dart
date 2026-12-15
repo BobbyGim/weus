@@ -23,10 +23,11 @@ useMyPage(WidgetRef ref) {
   return (
     name: profile.value?.name ?? (profile.hasError ? "정보를 불러오지 못했어요" : ""),
     email: profile.value?.email ?? "",
-    openInfo: () => context.go("/mypage/info"),
+    // 마이페이지 위에 쌓아 닫으면 마이페이지로 돌아온다.
+    openInfo: () => context.push("/mypage/info"),
     // 눌렀는데 아무 일도 없으면 고장으로 보이니, 아직 없는 화면은 알려 준다.
     openMenu: (path) => path == null
         ? showAppSnackBar(context, "준비 중인 기능이에요")
-        : context.go(path),
+        : context.push(path),
   );
 }
