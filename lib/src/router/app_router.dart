@@ -55,6 +55,29 @@ GoRouter router(Ref ref) {
             CupertinoPage(key: state.pageKey, child: const PrayerPage()),
       ),
 
+      // 마이페이지. 탭이 아니라 탭 헤더의 프로필 버튼(AppHeader)에서 push로 연다.
+      // 내 정보·알림 설정은 그 위에 push로 쌓는다.
+      GoRoute(
+        path: "/mypage",
+        pageBuilder: (_, state) =>
+            CupertinoPage(key: state.pageKey, child: const MyPage()),
+        routes: [
+          GoRoute(
+            path: "info",
+            pageBuilder: (_, state) =>
+                CupertinoPage(key: state.pageKey, child: const MyInfoPage()),
+          ),
+
+          GoRoute(
+            path: "notifications",
+            pageBuilder: (_, state) => CupertinoPage(
+              key: state.pageKey,
+              child: const NotificationSettingsPage(),
+            ),
+          ),
+        ],
+      ),
+
       // 하단 탭(헤더는 각 탭 화면 안의 AppHeader). indexedStack이라 탭마다 상태를 기억한다.
       StatefulShellRoute.indexedStack(
         pageBuilder: (_, state, shell) => NoTransitionPage(
@@ -90,28 +113,35 @@ GoRouter router(Ref ref) {
             ],
           ),
 
+          // 성경 본문. 보고 있는 곳은 주소가 아니라 기기에 저장한다 (biblePlaceProvider).
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: "/schedule",
-                builder: (_, state) =>
-                    SchedulePage(add: state.uri.queryParameters["add"] == "1"),
+                path: "/bible",
+                builder: (_, _) => const BiblePage(),
                 routes: [
-                  // 일정 상세. 공동일정은 내 일정과 id가 겹칠 수 있어 ?shared=1로 구분한다.
+                  // 성경·장·절 고르기. 절까지 고르면 닫히고 성경 탭이 그곳을 보여 준다.
                   GoRoute(
-                    path: ":id",
+                    path: "select",
                     parentNavigatorKey: rootKey,
                     pageBuilder: (_, state) => CupertinoPage(
                       key: state.pageKey,
-                      child: ScheduleDetailPage(
-                        // 숫자가 아니면 없는 일정으로 연다.
-                        scheduleId:
-                            int.tryParse(state.pathParameters["id"]!) ?? 0,
-                        shared: state.uri.queryParameters["shared"] == "1",
-                      ),
+                      child: const BibleSelectPage(),
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+
+          // QT·PBS 목록. ?tab=pbs면 PBS 탭을 보여 준다.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: "/devotion",
+                builder: (_, state) => DevotionPage(
+                  pbs: state.uri.queryParameters["tab"] == "pbs",
+                ),
               ),
             ],
           ),
@@ -257,43 +287,25 @@ GoRouter router(Ref ref) {
             ],
           ),
 
-          // QT·PBS 목록. ?tab=pbs면 PBS 탭을 보여 준다.
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: "/devotion",
-                builder: (_, state) => DevotionPage(
-                  pbs: state.uri.queryParameters["tab"] == "pbs",
-                ),
-              ),
-            ],
-          ),
-
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: "/mypage",
-                builder: (_, _) => const MyPage(),
-                // Full screens over the tabs (no header/nav): children of
-                // their tab so a deep link stacks them on it, on the root
-                // navigator via parentNavigatorKey. Open with context.go.
-                // CupertinoPage slides in and keeps the iOS edge swipe back.
+                path: "/schedule",
+                builder: (_, state) =>
+                    SchedulePage(add: state.uri.queryParameters["add"] == "1"),
                 routes: [
+                  // 일정 상세. 공동일정은 내 일정과 id가 겹칠 수 있어 ?shared=1로 구분한다.
                   GoRoute(
-                    path: "info",
+                    path: ":id",
                     parentNavigatorKey: rootKey,
                     pageBuilder: (_, state) => CupertinoPage(
                       key: state.pageKey,
-                      child: const MyInfoPage(),
-                    ),
-                  ),
-
-                  GoRoute(
-                    path: "notifications",
-                    parentNavigatorKey: rootKey,
-                    pageBuilder: (_, state) => CupertinoPage(
-                      key: state.pageKey,
-                      child: const NotificationSettingsPage(),
+                      child: ScheduleDetailPage(
+                        // 숫자가 아니면 없는 일정으로 연다.
+                        scheduleId:
+                            int.tryParse(state.pathParameters["id"]!) ?? 0,
+                        shared: state.uri.queryParameters["shared"] == "1",
+                      ),
                     ),
                   ),
                 ],

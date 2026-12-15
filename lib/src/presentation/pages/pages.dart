@@ -1,3 +1,5 @@
+export "bible/bible.dart";
+export "bible_select/bible_select.dart";
 export "devotion/devotion.dart";
 export "group/group.dart";
 export "group_create/group_create.dart";

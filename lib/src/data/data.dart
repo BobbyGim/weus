@@ -1,3 +1,5 @@
+export "bible_place_provider.dart";
+export "bible_provider.dart";
 export "database/database.dart";
 export "group_categories_provider.dart";
 export "group_detail_provider.dart";
