@@ -10,99 +10,112 @@ const _scheme = appColorScheme;
 /// 앱 전체 고정폭 숫자: 날짜·시간·개수의 자릿수가 위아래로 맞는다.
 const _tabularFigures = [FontFeature.tabularFigures()];
 
-/// Pretendard scale tuned for Korean: tighter tracking on large sizes,
-/// 1.5 line height for body copy. Colors come from the color scheme.
+/// Apple Dynamic Type(Large, 기본) 크기를 Pretendard로 옮긴 단계. 한글은 Apple 행간(1.29)이
+/// 빽빽해서 본문 행간만 넓힌다. 괄호는 대응하는 Apple 스타일. 색은 color scheme에서 온다.
 const _textTheme = TextTheme(
+  // Large Title 34
   displayLarge: TextStyle(
     fontFeatures: _tabularFigures,
-    fontSize: 40,
-    fontWeight: .w800,
-    height: 1.2,
-    letterSpacing: -1.0,
-  ),
-  displayMedium: TextStyle(
-    fontFeatures: _tabularFigures,
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: .w700,
-    height: 1.25,
+    height: 1.2,
     letterSpacing: -0.8,
   ),
+  // Title 1 28
+  displayMedium: TextStyle(
+    fontFeatures: _tabularFigures,
+    fontSize: 28,
+    fontWeight: .w700,
+    height: 1.22,
+    letterSpacing: -0.6,
+  ),
+  // Title 1 28 (Regular 대신 굵게: 한 화면 큰 제목)
   displaySmall: TextStyle(
     fontFeatures: _tabularFigures,
     fontSize: 28,
     fontWeight: .w700,
-    height: 1.3,
+    height: 1.22,
     letterSpacing: -0.6,
   ),
+  // Title 2 22
   headlineLarge: TextStyle(
-    fontFeatures: _tabularFigures,
-    fontSize: 24,
-    fontWeight: .w700,
-    height: 1.35,
-    letterSpacing: -0.5,
-  ),
-  headlineMedium: TextStyle(
     fontFeatures: _tabularFigures,
     fontSize: 22,
     fontWeight: .w700,
-    height: 1.35,
+    height: 1.3,
     letterSpacing: -0.4,
   ),
+  // Title 2 22
+  headlineMedium: TextStyle(
+    fontFeatures: _tabularFigures,
+    fontSize: 22,
+    fontWeight: .w600,
+    height: 1.3,
+    letterSpacing: -0.4,
+  ),
+  // Title 3 20
   headlineSmall: TextStyle(
     fontFeatures: _tabularFigures,
     fontSize: 20,
     fontWeight: .w700,
-    height: 1.4,
+    height: 1.3,
     letterSpacing: -0.3,
   ),
+  // Headline 17 (내비게이션 바 제목)
   titleLarge: TextStyle(
     fontFeatures: _tabularFigures,
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: .w600,
-    height: 1.4,
+    height: 1.35,
     letterSpacing: -0.3,
   ),
+  // Callout 16 강조
   titleMedium: TextStyle(
     fontFeatures: _tabularFigures,
     fontSize: 16,
     fontWeight: .w600,
-    height: 1.45,
+    height: 1.4,
     letterSpacing: -0.2,
   ),
+  // Subhead 15 강조
   titleSmall: TextStyle(
     fontFeatures: _tabularFigures,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: .w600,
-    height: 1.45,
-    letterSpacing: -0.1,
+    height: 1.4,
+    letterSpacing: -0.15,
   ),
+  // Body 17
   bodyLarge: TextStyle(
     fontFeatures: _tabularFigures,
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: .w400,
     height: 1.5,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   ),
+  // Subhead 15
   bodyMedium: TextStyle(
     fontFeatures: _tabularFigures,
     fontSize: 15,
     fontWeight: .w400,
     height: 1.5,
-    letterSpacing: -0.1,
+    letterSpacing: -0.15,
   ),
+  // Footnote 13
   bodySmall: TextStyle(
     fontFeatures: _tabularFigures,
     fontSize: 13,
     fontWeight: .w400,
     height: 1.45,
-    letterSpacing: 0,
+    letterSpacing: -0.05,
   ),
+  // Headline 17: Apple 버튼 글씨
   labelLarge: TextStyle(
     fontFeatures: _tabularFigures,
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: .w600,
     height: 1.3,
-    letterSpacing: -0.1,
+    letterSpacing: -0.3,
   ),
   labelMedium: TextStyle(
     fontFeatures: _tabularFigures,
@@ -120,11 +133,11 @@ const _textTheme = TextTheme(
   ),
 );
 
-const _buttonShape = RoundedRectangleBorder(
-  borderRadius: .all(.circular(AppRadius.md)),
-);
+// iOS 26의 큰 버튼처럼 캡슐 모양.
+const _buttonShape = StadiumBorder();
 
-const _buttonSize = Size(64, 52);
+// Apple 큰 버튼 높이 50.
+const _buttonSize = Size(64, 50);
 
 const _buttonPadding = EdgeInsets.symmetric(horizontal: AppSpacing.xl);
 
@@ -138,6 +151,8 @@ final _inputBorder = OutlineInputBorder(
 ThemeData get appTheme => ThemeData(
   fontFamily: "Pretendard",
   colorScheme: _scheme,
+  // iOS엔 물결(ripple)이 없다. 누름 반응은 버튼 상태 색·highlight로 남는다.
+  splashFactory: NoSplash.splashFactory,
   textTheme: _textTheme,
   scaffoldBackgroundColor: _scheme.surface,
 
@@ -154,7 +169,8 @@ ThemeData get appTheme => ThemeData(
     foregroundColor: _scheme.onSurface,
     elevation: 0,
     scrolledUnderElevation: 0,
-    centerTitle: false,
+    // iOS 내비게이션 바처럼 제목 가운데.
+    centerTitle: true,
     titleTextStyle: _textTheme.titleLarge?.copyWith(
       color: _scheme.onSurface,
       fontFamily: "Pretendard",
@@ -200,19 +216,15 @@ ThemeData get appTheme => ThemeData(
 
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: _scheme.surfaceContainerLow,
+    // iOS 입력칸처럼 테두리 없이 회색 면(systemGray6)으로 구분한다.
+    fillColor: _scheme.surfaceContainer,
     contentPadding: const .symmetric(
       horizontal: AppSpacing.lg,
       vertical: AppSpacing.md + 2,
     ),
     hintStyle: _textTheme.bodyLarge?.copyWith(color: _scheme.onSurfaceVariant),
-    // 칸 바탕이 화면 바탕과 거의 같아서 얇은 테두리로 경계를 보여준다.
-    border: _inputBorder.copyWith(
-      borderSide: BorderSide(color: _scheme.outlineVariant),
-    ),
-    enabledBorder: _inputBorder.copyWith(
-      borderSide: BorderSide(color: _scheme.outlineVariant),
-    ),
+    border: _inputBorder,
+    enabledBorder: _inputBorder,
     focusedBorder: _inputBorder.copyWith(
       borderSide: BorderSide(color: _scheme.primary, width: 1.5),
     ),
@@ -252,36 +264,29 @@ ThemeData get appTheme => ThemeData(
     ),
   ),
 
-  // 고른 탭은 primary(검정).
-  navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: _scheme.surface,
-    elevation: 0,
-    height: 64,
-    indicatorColor: Colors.transparent,
-    overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-    iconTheme: WidgetStateProperty.resolveWith(
-      (states) => IconThemeData(
-        size: 24,
-        color: states.contains(WidgetState.selected)
-            ? _scheme.primary
-            : AppColors.gray600,
-      ),
-    ),
-    // 선택 안 된 탭도 읽히게 gray600(대비 약 6:1). 선택은 색에 더해 굵기로도 구분한다.
-    labelTextStyle: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.selected)
-          ? _textTheme.labelSmall?.copyWith(
-              color: _scheme.primary,
-              fontWeight: FontWeight.w700,
-            )
-          : _textTheme.labelSmall?.copyWith(color: AppColors.gray600),
-    ),
+  // 하단 탭 바는 NavigationBar가 아니라 직접 그린 캡슐(AppTabBar)이라 테마가 없다.
+
+  // iOS separator: 0.5 두께 머리카락 선.
+  dividerTheme: DividerThemeData(
+    color: _scheme.outline,
+    thickness: 0.5,
+    space: 0.5,
   ),
 
-  dividerTheme: DividerThemeData(
-    color: _scheme.outlineVariant,
-    thickness: 1,
-    space: 1,
+  // iOS 활동 표시기처럼 회색 스피너.
+  progressIndicatorTheme: const ProgressIndicatorThemeData(
+    color: AppColors.gray400,
+  ),
+
+  // iOS 토글: 켜면 초록 트랙, 흰 원, 테두리 없음.
+  switchTheme: SwitchThemeData(
+    thumbColor: const WidgetStatePropertyAll(Colors.white),
+    trackColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? AppColors.switchOn
+          : AppColors.gray200,
+    ),
+    trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
   ),
 
   snackBarTheme: SnackBarThemeData(

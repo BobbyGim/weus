@@ -1,7 +1,8 @@
 import "package:material_ui/material_ui.dart";
 
 /// 브랜드 팔레트. primary는 검정(주 행동·선택 상태), secondary는 흰색(검정 위 글씨·면),
-/// 나머지는 회색 단계. tertiary 민트는 드물게 쓰는 두 번째 강조색(공동일정).
+/// 나머지는 Apple 시스템 회색(systemGray~systemGray6) 단계. tertiary 민트는 드물게 쓰는
+/// 두 번째 강조색(공동일정).
 abstract final class AppColors {
   static const primary = Color(0xFF000000);
 
@@ -17,25 +18,36 @@ abstract final class AppColors {
 
   static const tertiarySoft = Color(0xFFDDF6F3);
 
-  static const ink = Color(0xFF191F28);
+  /// Apple label에 가까운 검정. 순검정(primary)과 글씨를 살짝 구분한다.
+  static const ink = Color(0xFF1C1C1E);
 
-  static const gray600 = Color(0xFF5D6066);
+  /// secondaryLabel 자리. Apple의 60% 회색은 흰 바탕 3.4:1이라 진하게 (흰 5.1:1, gray100 4.6:1).
+  static const gray600 = Color(0xFF6C6C70);
 
-  static const gray400 = Color(0xFF9A9CA1);
+  /// systemGray. 비활성 글씨·보조 아이콘.
+  static const gray400 = Color(0xFF8E8E93);
 
-  static const gray300 = Color(0xFFC9CBD0);
+  /// systemGray3. 구분선(separator)·테두리.
+  static const gray300 = Color(0xFFC7C7CC);
 
-  static const gray200 = Color(0xFFE6E7EA);
+  /// systemGray5.
+  static const gray200 = Color(0xFFE5E5EA);
 
-  static const gray150 = Color(0xFFEDEEF0);
+  static const gray150 = Color(0xFFEBEBF0);
 
-  static const gray100 = Color(0xFFF2F3F5);
+  /// systemGray6. 카드·입력 칸 바탕.
+  static const gray100 = Color(0xFFF2F2F7);
 
-  static const gray50 = Color(0xFFF7F7F8);
+  static const gray50 = Color(0xFFF8F8FA);
 
-  static const paper = Color(0xFFFCFCFD);
+  /// systemBackground.
+  static const paper = Color(0xFFFFFFFF);
 
-  static const error = Color(0xFFE5484D);
+  /// iOS 고대비 systemRed. 기본 #FF3B30은 흰 바탕 3.6:1이라 오류 글씨에 못 쓴다 (이 값은 5.4:1).
+  static const error = Color(0xFFD70015);
+
+  /// systemGreen. 켜진 스위치 트랙.
+  static const switchOn = Color(0xFF34C759);
 }
 
 const appColorScheme = ColorScheme(
