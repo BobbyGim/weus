@@ -57,16 +57,12 @@ class SchedulePage extends HookConsumerWidget {
         const Expanded(
           child: Stack(
             children: [
-              AppEntrance(path: "/schedule", child: ScheduleCalendar()),
+              AppEntrance(child: ScheduleCalendar()),
 
               Positioned(
                 right: AppSpacing.lg,
                 bottom: AppSpacing.lg,
-                child: AppEntrance(
-                  path: "/schedule",
-                  index: 1,
-                  child: ScheduleAddButton(),
-                ),
+                child: AppEntrance(index: 1, child: ScheduleAddButton()),
               ),
             ],
           ),

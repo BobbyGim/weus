@@ -61,7 +61,7 @@ class GroupPage extends HookConsumerWidget {
         mine: (groups: [], hasMore: _, loadingMore: _, failed: _),
         requests: [],
       ) =>
-        fill(const AppEntrance(path: "/group", child: GroupEmpty())),
+        fill(const AppEntrance(child: GroupEmpty())),
 
       (
         mine: (:final groups, :final hasMore, loadingMore: _, :final failed),
@@ -84,7 +84,6 @@ class GroupPage extends HookConsumerWidget {
 
               if (requests.isNotEmpty)
                 AppEntrance(
-                  path: "/group",
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -109,7 +108,6 @@ class GroupPage extends HookConsumerWidget {
                 ),
 
               AppEntrance(
-                path: "/group",
                 index: requests.isNotEmpty ? 1 : 0,
                 child: heading(
                   "내 그룹",
@@ -149,7 +147,6 @@ class GroupPage extends HookConsumerWidget {
               for (final (i, group) in groups.indexed) ...[
                 i < 6
                     ? AppEntrance(
-                        path: "/group",
                         index: (requests.isNotEmpty ? 2 : 1) + i,
                         child: card(group),
                       )
@@ -186,7 +183,6 @@ class GroupPage extends HookConsumerWidget {
               right: AppSpacing.lg,
               bottom: AppSpacing.lg,
               child: AppEntrance(
-                path: "/group",
                 index: 1,
                 child: AppFab(
                   icon: LucideIcons.plus,

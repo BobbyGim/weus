@@ -53,7 +53,6 @@ class MyPage extends HookConsumerWidget {
 
         // 불러오는 동안은 빈 카드.
         AppEntrance(
-          path: "/mypage",
           child: MyProfileCard(
             name: page.name,
             email: page.email,
@@ -64,7 +63,6 @@ class MyPage extends HookConsumerWidget {
         // 섹션(제목 + 메뉴 카드)마다 하나씩 차례로 올라온다.
         for (final (si, s) in _sections.indexed)
           AppEntrance(
-            path: "/mypage",
             index: si + 1,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

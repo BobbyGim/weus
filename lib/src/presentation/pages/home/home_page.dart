@@ -22,10 +22,9 @@ class HomePage extends HookWidget {
 
             const SizedBox(height: 8),
 
-            const AppEntrance(path: "/", child: HomeBannerCarousel()),
+            const AppEntrance(child: HomeBannerCarousel()),
 
             AppEntrance(
-              path: "/",
               index: 1,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(

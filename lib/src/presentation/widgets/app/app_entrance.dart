@@ -1,30 +1,22 @@
 import "package:flutter_animate/flutter_animate.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
-import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 
 import "hooks/hooks.dart";
 
-/// 탭 화면의 섹션이 제자리에서 서서히 나타나게 한다(페이드). [index] 순서대로 80ms씩 늦게 시작해
-/// 위에서부터 하나씩 뜬다. 하단 탭으로 [path] 탭에 다시 들어오면 처음부터 재생한다.
-/// 다시 재생할 때 [child]는 새로 만들어져 안의 상태(캐러셀 위치 등)가 초기화된다.
-class AppEntrance extends HookConsumerWidget {
-  const AppEntrance({
-    super.key,
-    required this.path,
-    this.index = 0,
-    required this.child,
-  });
-
-  final String path;
+/// 화면의 섹션이 처음 그려질 때 제자리에서 서서히 나타나게 한다(페이드). [index] 순서대로
+/// 80ms씩 늦게 시작해 위에서부터 하나씩 뜬다. 탭을 오갈 때는 다시 재생하지 않는다
+/// (누를 때마다 화면이 깜빡여 보여서).
+class AppEntrance extends HookWidget {
+  const AppEntrance({super.key, this.index = 0, required this.child});
 
   final int index;
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (:animate, :replayKey) = useAppEntrance(ref, path);
+  Widget build(BuildContext context) {
+    final animate = useAppEntrance();
 
     // 목록에서 화면 밖으로 나갔다 돌아와도 다시 재생되지 않게 살려 둔다
     useAutomaticKeepAlive();
@@ -32,7 +24,7 @@ class AppEntrance extends HookConsumerWidget {
     if (!animate) return child;
 
     return child
-        .animate(key: replayKey, delay: (80 * index).ms)
+        .animate(delay: (80 * index).ms)
         .fadeIn(duration: 360.ms, curve: Curves.easeOutCubic);
   }
 }
