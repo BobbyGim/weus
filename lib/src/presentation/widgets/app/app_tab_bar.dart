@@ -4,7 +4,7 @@ import "package:weus/src/presentation/theme/theme.dart";
 import "app_tab_bar_item.dart";
 
 /// 화면 아래에 떠 있는 캡슐 모양 탭 바 (iOS 26 탭 바처럼). 흰 캡슐에 옅은 테두리와
-/// 그림자, 고른 탭은 회색 알약. 홈 인디케이터 위로 띄운다.
+/// 그림자, 고른 탭은 회색 알약(탭을 옮기면 알약이 따라 미끄러진다). 홈 인디케이터 위로 띄운다.
 class AppTabBar extends StatelessWidget {
   const AppTabBar({
     super.key,
@@ -49,17 +49,46 @@ class AppTabBar extends StatelessWidget {
               ),
             ],
           ),
-          child: Row(
+          child: Stack(
             children: [
-              for (final (i, t) in tabs.indexed)
-                Expanded(
-                  child: AppTabBarItem(
-                    icon: t.icon,
-                    label: t.label,
-                    selected: i == currentIndex,
-                    onTap: () => onSelect(i),
+              // 고른 탭 아래 회색 알약 하나가 새 탭으로 미끄러져 간다. 도중에 다른 탭을
+              // 누르면 그 자리에서 방향을 바꾼다. 동작 줄이기 설정이면 바로 옮긴다.
+              AnimatedAlign(
+                alignment: Alignment(
+                  tabs.length < 2
+                      ? 0
+                      : -1 + 2 * currentIndex / (tabs.length - 1),
+                  0,
+                ),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                child: FractionallySizedBox(
+                  widthFactor: 1 / tabs.length,
+                  heightFactor: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
                   ),
                 ),
+              ),
+
+              Row(
+                children: [
+                  for (final (i, t) in tabs.indexed)
+                    Expanded(
+                      child: AppTabBarItem(
+                        icon: t.icon,
+                        label: t.label,
+                        selected: i == currentIndex,
+                        onTap: () => onSelect(i),
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
