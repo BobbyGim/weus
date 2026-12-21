@@ -1,4 +1,4 @@
-import "package:flutter_hooks/flutter_hooks.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
@@ -6,21 +6,30 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 import "hooks/hooks.dart";
 
 /// 홈 바로가기로 여는 PBS 작성: 본문 → 관찰 → 해석 → 적용을 한 칸씩 차례로.
-class PbsWritePage extends HookWidget {
+class PbsWritePage extends HookConsumerWidget {
   const PbsWritePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final form = usePbsWritePage();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final form = usePbsWritePage(ref);
 
     final text = Theme.of(context).textTheme;
 
     final colors = Theme.of(context).colorScheme;
 
     // 버튼은 맨 아래에 고정(키보드가 올라오면 키보드 바로 위), 입력칸이 남는 높이를 채운다.
-    return AppLeaveGuard(
-      dirty: form.dirty,
+    return AppLoadingOverlay(
+      loading: form.sending,
+      label: "저장하는 중",
       child: Scaffold(
+        // 맨 아래 이전·다음 버튼(높이 50 + 아래 여백 16) 위에 뜨게 올린다.
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: 64),
+          child: AppDraftFab(
+            saving: form.draftSaving,
+            onPressed: form.saveDraft,
+          ),
+        ),
         appBar: AppBar(
           centerTitle: true,
           leading: const AppBackButton(fallback: "/"),
@@ -38,18 +47,7 @@ class PbsWritePage extends HookWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 다 쓰고 나서야 저장이 안 된다는 걸 알지 않게, 쓰기 전에 알린다.
-                // shortcut: 저장소가 생기면 이 안내를 지운다
-                Text(
-                  "저장 기능은 준비 중이라 쓴 내용이 남지 않아요.",
-                  style: text.bodyMedium!.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                // 지금 몇 번째 칸인지: 숫자와 막대.
+                // 지금 몇 번째 칸인지(숫자와 막대).
                 Text(
                   "${form.step + 1} / ${form.total}",
                   style: text.labelMedium!.copyWith(

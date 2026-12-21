@@ -1,4 +1,4 @@
-import "package:flutter_hooks/flutter_hooks.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
@@ -6,19 +6,29 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 import "hooks/hooks.dart";
 
 /// 홈 바로가기로 여는 QT 작성: 본문·묵상·적용.
-class QtWritePage extends HookWidget {
+class QtWritePage extends HookConsumerWidget {
   const QtWritePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final form = useQtWritePage();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final form = useQtWritePage(ref);
 
     final text = Theme.of(context).textTheme;
 
     // 입력칸 아래 남는 높이를 비워 두고 버튼은 맨 아래(키보드가 올라오면 키보드 바로 위).
-    return AppLeaveGuard(
-      dirty: form.dirty,
+    return AppLoadingOverlay(
+      loading: form.sending,
+      label: "저장하는 중",
       child: Scaffold(
+        // 맨 아래 저장 버튼(높이 50 + 아래 여백 16) 위에 뜨게 올린다. 키보드가 올라오면
+        // 저장 버튼은 스크롤되어 키보드 아래로 가니, 그때는 키보드 바로 위에 둔다.
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(bottom: form.keyboardOpen ? 0 : 64),
+          child: AppDraftFab(
+            saving: form.draftSaving,
+            onPressed: form.saveDraft,
+          ),
+        ),
         appBar: AppBar(
           centerTitle: true,
           leading: const AppBackButton(fallback: "/"),
@@ -41,17 +51,6 @@ class QtWritePage extends HookWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // 다 쓰고 나서야 저장이 안 된다는 걸 알지 않게, 쓰기 전에 알린다.
-                      // shortcut: 저장소가 생기면 이 안내를 지운다
-                      Text(
-                        "저장 기능은 준비 중이라 쓴 내용이 남지 않아요.",
-                        style: text.bodyMedium!.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-
-                      const SizedBox(height: AppSpacing.lg),
-
                       for (final (i, f) in form.fields.indexed) ...[
                         if (i > 0) const SizedBox(height: AppSpacing.lg),
 

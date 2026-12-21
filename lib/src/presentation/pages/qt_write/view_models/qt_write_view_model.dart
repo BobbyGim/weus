@@ -1,0 +1,107 @@
+import "package:riverpod_annotation/riverpod_annotation.dart";
+import "package:weus/src/data/data.dart";
+import "package:weus/src/domain/domain.dart";
+import "package:weus/src/utils/utils.dart";
+
+part "qt_write_view_model.g.dart";
+
+/// QT 저장(PBS와 같은 테이블, type = qt)과 자동 저장. 상태는 이 글의 clientId: 화면을 열 때 만들거나,
+/// 쓰던 글이 있으면 그 글의 clientId를 이어 써서 서버의 같은 기록을 계속 덮어쓴다.
+@riverpod
+class QtWriteViewModel extends _$QtWriteViewModel {
+  // 화면을 닫으며 마지막으로 저장할 때는 provider가 이미 정리 중일 수 있어, ref·state 없이 쓰게 잡아 둔다.
+  late DevotionDraftRepository _drafts;
+
+  late DevotionRepository _devotions;
+
+  late String _clientId;
+
+  // 서버 저장을 하나씩 차례로 보낸다 (늦게 도착한 예전 자동 저장이 최신 글을 덮지 않게).
+  Future<void> _queue = Future.value();
+
+  @override
+  String build() {
+    _drafts = ref.watch(devotionDraftRepositoryProvider);
+
+    _devotions = ref.watch(devotionRepositoryProvider);
+
+    return _clientId = newUuid();
+  }
+
+  // 읽어 둔 쓰던 글의 clientId. 이어 쓰기로 하면([resumeDraft]) 이 글을 계속 덮어쓴다.
+  String? _draftClientId;
+
+  /// 저장 버튼을 누르지 않고 나간 글(칸 이름 → 글)이 있으면 돌려준다. 저장한 글은 지워져 없다.
+  Future<Map<String, String>?> readDraft() async {
+    final draft = await _drafts.read(DevotionType.qt);
+
+    _draftClientId = draft?.remove("clientId");
+
+    return draft;
+  }
+
+  /// 쓰던 글을 이어 쓴다: 서버의 그 기록을 계속 덮어쓴다.
+  void resumeDraft() {
+    final clientId = _draftClientId;
+
+    if (clientId != null && ref.mounted) state = _clientId = clientId;
+  }
+
+  /// 쓰던 글을 두고 새로 쓴다: 기기의 쓰던 글만 지운다 (서버에 자동 저장된 기록은 목록에 남는다).
+  Future<void> discardDraft() => _drafts.clear(DevotionType.qt);
+
+  /// 몇 초마다: 기기에 쓰던 글을 남기고, 본문이 있으면 서버에도 덮어쓴다.
+  /// 서버에 저장했으면 true (본문이 없거나 실패하면 false, 다음에 다시 보낸다).
+  Future<bool> autosave(Map<String, String> fields) async {
+    await (fields.isEmpty
+        ? _drafts.clear(DevotionType.qt)
+        : _drafts.save(DevotionType.qt, {...fields, "clientId": _clientId}));
+
+    try {
+      return await _send(fields);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 저장 버튼: 서버에 다 쓴 글로 저장하고 기기의 쓰던 글을 지운다. 실패하면 네트워크 오류를 던진다.
+  Future<void> save(Map<String, String> fields) async {
+    await _send(fields, completed: true);
+
+    await _drafts.clear(DevotionType.qt);
+  }
+
+  Future<bool> _send(Map<String, String> fields, {bool completed = false}) {
+    final sent = _queue.then((_) => _put(fields, completed: completed));
+
+    _queue = sent.then((_) {}, onError: (_) {});
+
+    return sent;
+  }
+
+  Future<bool> _put(
+    Map<String, String> fields, {
+    required bool completed,
+  }) async {
+    String? field(String name) {
+      final text = fields[name]?.trim();
+
+      return text == null || text.isEmpty ? null : text;
+    }
+
+    final passage = field("passage");
+
+    if (passage == null) return false;
+
+    await _devotions.save(
+      _clientId,
+      type: DevotionType.qt,
+      passage: passage,
+      meditation: field("meditation"),
+      application: field("application"),
+      completed: completed,
+    );
+
+    return true;
+  }
+}
