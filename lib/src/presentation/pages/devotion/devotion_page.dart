@@ -1,4 +1,4 @@
-import "package:flutter_hooks/flutter_hooks.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
@@ -8,15 +8,15 @@ import "hooks/hooks.dart";
 import "widgets/widgets.dart";
 
 /// QT·PBS 탭. 위 탭으로 둘 중 하나를 고르고, 기본은 QT.
-class DevotionPage extends HookWidget {
+class DevotionPage extends HookConsumerWidget {
   const DevotionPage({super.key, this.pbs = false});
 
   /// true면 PBS 탭을 보여 준다 (`/devotion?tab=pbs`).
   final bool pbs;
 
   @override
-  Widget build(BuildContext context) {
-    final page = useDevotionPage(pbs: pbs);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final page = useDevotionPage(ref, pbs: pbs);
 
     return Stack(
       children: [
@@ -56,48 +56,22 @@ class DevotionPage extends HookWidget {
             body: TabBarView(
               controller: page.tabs,
               children: [
-                page.qts.isEmpty
-                    ? const DevotionEmpty(
-                        label: "QT",
-                        icon: LucideIcons.bookOpen,
-                      )
-                    : Builder(
-                        builder: (context) => CustomScrollView(
-                          slivers: [
-                            SliverOverlapInjector(
-                              handle:
-                                  NestedScrollView.sliverOverlapAbsorberHandleFor(
-                                    context,
-                                  ),
-                            ),
+                DevotionListView(
+                  data: page.qt.data,
+                  label: "QT",
+                  icon: LucideIcons.bookOpen,
+                  onScroll: page.qt.onScroll,
+                  onRetry: page.qt.refresh,
+                  onLoadMore: page.qt.loadMore,
+                ),
 
-                            SliverPadding(
-                              // 마지막 카드가 + 버튼에 가리지 않게 아래를 띄운다.
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.lg,
-                                AppSpacing.lg,
-                                AppSpacing.lg,
-                                AppSpacing.lg + 56 + AppSpacing.lg,
-                              ),
-                              sliver: SliverList.separated(
-                                itemCount: page.qts.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: AppSpacing.md),
-                                itemBuilder: (_, i) => DevotionCard(
-                                  passage: page.qts[i].passage,
-                                  date: page.qts[i].date,
-                                  preview: page.qts[i].meditation,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                // shortcut: PBS 저장소가 아직 없어 빈 화면만 보인다, 저장을 만들면 VM으로 목록을 불러온다
-                const DevotionEmpty(
+                DevotionListView(
+                  data: page.pbs.data,
                   label: "PBS",
                   icon: LucideIcons.bookOpenText,
+                  onScroll: page.pbs.onScroll,
+                  onRetry: page.pbs.refresh,
+                  onLoadMore: page.pbs.loadMore,
                 ),
               ],
             ),

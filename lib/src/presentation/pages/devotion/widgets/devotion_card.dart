@@ -3,12 +3,14 @@ import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/utils/utils.dart";
 
 /// QT·PBS 목록 한 장: 본문(성경 구절)과 날짜, 아래에 묵상 두 줄 미리보기.
+/// [draft]면 저장 버튼을 누르지 않은 글이라 본문 옆에 "작성 중"을 붙인다.
 class DevotionCard extends StatelessWidget {
   const DevotionCard({
     super.key,
     required this.passage,
     required this.date,
     required this.preview,
+    this.draft = false,
   });
 
   final String passage;
@@ -16,6 +18,8 @@ class DevotionCard extends StatelessWidget {
   final DateTime date;
 
   final String preview;
+
+  final bool draft;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +43,27 @@ class DevotionCard extends StatelessWidget {
                     style: text.titleMedium,
                   ),
                 ),
+
+                if (draft) ...[
+                  const SizedBox(width: AppSpacing.sm),
+
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.secondaryContainer,
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Text(
+                      "작성 중",
+                      style: text.labelSmall!.copyWith(
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                ],
 
                 const SizedBox(width: AppSpacing.sm),
 

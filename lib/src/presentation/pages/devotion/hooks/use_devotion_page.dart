@@ -1,14 +1,29 @@
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:go_router/go_router.dart";
+import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
+import "package:weus/src/domain/domain.dart";
 
-/// QT 한 장: 본문(성경 구절), 쓴 날, 묵상.
-typedef QtNote = ({String passage, DateTime date, String meditation});
+import "../view_models/view_models.dart";
+
+/// 한 탭의 목록과 동작. [onScroll]은 목록 끝에 가까워지면 다음 페이지를 불러온다.
+typedef DevotionTab = ({
+  AsyncValue<DevotionList> data,
+  bool Function(ScrollNotification notification) onScroll,
+  VoidCallback refresh,
+  VoidCallback loadMore,
+});
 
 /// QT·PBS 목록: 두 탭([tabs], 0 = QT, 1 = PBS)과 지금 탭의 이름([label]), 그 탭의 작성 화면을 여는 [write],
-/// QT 목록([qts], 최근 것이 위).
-({TabController tabs, String label, VoidCallback write, List<QtNote> qts})
-useDevotionPage({required bool pbs}) {
+/// 탭마다의 목록([qt], [pbs]). 둘 다 같은 테이블에서 type으로 걸러 온다.
+({
+  TabController tabs,
+  String label,
+  VoidCallback write,
+  DevotionTab qt,
+  DevotionTab pbs,
+})
+useDevotionPage(WidgetRef ref, {required bool pbs}) {
   final context = useContext();
 
   final vsync = useSingleTickerProvider();
@@ -30,14 +45,46 @@ useDevotionPage({required bool pbs}) {
   // 탭이 바뀌면 다시 그려서 작성 버튼이 지금 탭을 따라간다.
   useListenable(tabs);
 
-  final isPbs = tabs.index == 1;
+  final type = tabs.index == 1 ? DevotionType.pbs : DevotionType.qt;
+
+  DevotionTab tab(DevotionType type) {
+    final provider = devotionViewModelProvider(type);
+
+    final data = ref.watch(provider);
+
+    final viewModel = ref.read(provider.notifier);
+
+    return (
+      data: data,
+      onScroll: (n) {
+        final failed = data.value?.failed ?? false;
+
+        if (n.metrics.extentAfter < 600 && !failed) viewModel.loadMore();
+
+        return false;
+      },
+      refresh: viewModel.refresh,
+      loadMore: viewModel.loadMore,
+    );
+  }
+
+  final qt = tab(DevotionType.qt);
+
+  final pbsTab = tab(DevotionType.pbs);
+
+  // 목록 위에 쌓아서 작성을 닫으면 목록으로 돌아온다.
+  Future<void> write() async {
+    await context.push("/${type.name}/new");
+
+    // 쓰는 동안 자동 저장으로 서버에 이미 올라가니, 저장 버튼을 안 눌러도 돌아오면 다시 불러온다.
+    (type == DevotionType.pbs ? pbsTab : qt).refresh();
+  }
 
   return (
     tabs: tabs,
-    label: isPbs ? "PBS" : "QT",
-    // 목록 위에 쌓아서 작성을 닫으면 목록으로 돌아온다.
-    write: () => context.push(isPbs ? "/pbs/new" : "/qt/new"),
-    // shortcut: QT 저장소가 아직 없어 늘 빈 목록(빈 화면 안내), 저장을 만들면 VM에서 불러온 목록으로.
-    qts: const [],
+    label: type == DevotionType.pbs ? "PBS" : "QT",
+    write: write,
+    qt: qt,
+    pbs: pbsTab,
   );
 }
