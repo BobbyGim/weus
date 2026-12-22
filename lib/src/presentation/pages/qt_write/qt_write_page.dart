@@ -1,4 +1,5 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
@@ -58,15 +59,20 @@ class QtWritePage extends HookConsumerWidget {
 
                         const SizedBox(height: AppSpacing.sm),
 
+                        // 본문은 셀렉트 박스처럼 눌러서 시트에서 고른다.
                         TextField(
                           controller: f.input,
-                          autofocus: i == 0,
+                          readOnly: f.pick != null,
+                          onTap: f.pick,
                           minLines: i == 0 ? 1 : 4,
                           maxLines: i == 0 ? 1 : null,
-                          textInputAction: i == 0
-                              ? TextInputAction.next
-                              : TextInputAction.newline,
-                          decoration: InputDecoration(hintText: f.hint),
+                          textInputAction: TextInputAction.newline,
+                          decoration: InputDecoration(
+                            hintText: f.hint,
+                            suffixIcon: f.pick == null
+                                ? null
+                                : const Icon(LucideIcons.chevronDown),
+                          ),
                         ),
                       ],
 

@@ -1,4 +1,5 @@
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:lucide_icons_flutter/lucide_icons.dart";
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 import "package:weus/src/presentation/widgets/widgets.dart";
@@ -68,16 +69,19 @@ class PbsWritePage extends HookConsumerWidget {
 
                 const SizedBox(height: AppSpacing.sm),
 
-                // 칸마다 key가 달라 새로 만들어지고, autofocus로 키보드가 그 칸에 붙는다.
+                // 칸마다 key가 달라 새로 만들어지고, 본문 다음 칸부터는 autofocus로 키보드가 그 칸에 붙는다.
                 // 본문(성경 구절)은 한 줄이라 늘리지 않고, 나머지 칸은 남는 높이를 채운다.
                 if (form.step == 0) ...[
+                  // 본문은 셀렉트 박스처럼 눌러서 시트에서 고른다.
                   TextField(
                     key: const ValueKey(0),
                     controller: form.field.input,
-                    autofocus: true,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) => form.next?.call(),
-                    decoration: InputDecoration(hintText: form.field.hint),
+                    readOnly: true,
+                    onTap: form.field.pick,
+                    decoration: InputDecoration(
+                      hintText: form.field.hint,
+                      suffixIcon: const Icon(LucideIcons.chevronDown),
+                    ),
                   ),
 
                   const Spacer(),

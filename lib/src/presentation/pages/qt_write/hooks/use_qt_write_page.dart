@@ -8,13 +8,21 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 
 import "../view_models/view_models.dart";
 
-/// QT 작성 폼: 칸마다 이름·안내 문구·입력 컨트롤러. [save]는 본문을 적어야 켜지고
+/// QT 작성 폼: 칸마다 이름·안내 문구·입력 컨트롤러. 본문 칸은 치지 않고 눌러서([pick]) 시트에서 고른다. [save]는 본문을 적어야 켜지고
 /// 저장하는 동안([sending])은 꺼진다. 저장하면 스낵바를 띄우고 true를 돌려주며 닫는다.
 /// 쓰는 동안 10초마다 서버에 자동 저장하고([draftSaving]은 보내는 중, [saveDraft]는 바로 저장,
 /// [keyboardOpen]은 자동 저장 버튼 자리를 정한다),
 /// 저장을 누르지 않고 나갔다 다시 열면 이어 쓸지 묻는다 (그래서 나갈 때 묻지 않는다).
 ({
-  List<({String label, String hint, TextEditingController input})> fields,
+  List<
+    ({
+      String label,
+      String hint,
+      TextEditingController input,
+      VoidCallback? pick,
+    })
+  >
+  fields,
   bool sending,
   bool draftSaving,
   bool keyboardOpen,
@@ -31,6 +39,8 @@ useQtWritePage(WidgetRef ref) {
   final application = useTextEditingController();
 
   final inputs = [passage, meditation, application];
+
+  final pickPassage = usePassagePicker(passage);
 
   final sending = useState(false);
 
@@ -82,11 +92,21 @@ useQtWritePage(WidgetRef ref) {
     keyboardOpen: MediaQuery.viewInsetsOf(context).bottom > 0,
     saveDraft: draft.saveNow,
     fields: [
-      (label: "본문", hint: "예: 요한복음 3:16", input: passage),
+      (label: "본문", hint: "본문을 골라 주세요", input: passage, pick: pickPassage),
 
-      (label: "묵상", hint: "말씀을 읽으며 깨달은 점을 적어 주세요", input: meditation),
+      (
+        label: "묵상",
+        hint: "말씀을 읽으며 깨달은 점을 적어 주세요",
+        input: meditation,
+        pick: null,
+      ),
 
-      (label: "적용", hint: "오늘 삶에 적용할 것을 적어 주세요", input: application),
+      (
+        label: "적용",
+        hint: "오늘 삶에 적용할 것을 적어 주세요",
+        input: application,
+        pick: null,
+      ),
     ],
     save: passage.text.trim().isEmpty || sending.value ? null : save,
   );

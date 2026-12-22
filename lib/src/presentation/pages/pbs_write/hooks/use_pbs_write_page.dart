@@ -18,7 +18,8 @@ import "../view_models/view_models.dart";
   int step,
   int total,
   bool last,
-  ({String label, String hint, TextEditingController input}) field,
+  ({String label, String hint, TextEditingController input, VoidCallback? pick})
+  field,
   bool sending,
   bool draftSaving,
   VoidCallback saveDraft,
@@ -37,6 +38,9 @@ usePbsWritePage(WidgetRef ref) {
   final application = useTextEditingController();
 
   final inputs = [passage, observation, interpretation, application];
+
+  // 본문 칸은 치지 않고 눌러서 시트에서 고른다.
+  final pickPassage = usePassagePicker(passage);
 
   final step = useState(0);
 
@@ -65,13 +69,13 @@ usePbsWritePage(WidgetRef ref) {
   useListenable(useMemoized(() => Listenable.merge(inputs)));
 
   final fields = [
-    (label: "본문", hint: "예: 로마서 8:1-11", input: passage),
+    (label: "본문", hint: "본문을 골라 주세요", input: passage, pick: pickPassage),
 
-    (label: "관찰", hint: "본문에 무엇이 쓰여 있나요", input: observation),
+    (label: "관찰", hint: "본문에 무엇이 쓰여 있나요", input: observation, pick: null),
 
-    (label: "해석", hint: "그 말씀은 무슨 뜻인가요", input: interpretation),
+    (label: "해석", hint: "그 말씀은 무슨 뜻인가요", input: interpretation, pick: null),
 
-    (label: "적용", hint: "내 삶에 어떻게 적용할까요", input: application),
+    (label: "적용", hint: "내 삶에 어떻게 적용할까요", input: application, pick: null),
   ];
 
   final last = step.value == fields.length - 1;
