@@ -11,7 +11,7 @@ class HomePage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (:menus) = useHomePage();
+    final (:menus, :writes) = useHomePage();
 
     return Scaffold(
       body: TabScrollReset(
@@ -31,8 +31,33 @@ class HomePage extends HookWidget {
                   AppSpacing.lg,
                   AppSpacing.xl,
                   AppSpacing.lg,
-                  AppSpacing.lg,
+                  0,
                 ),
+                // 두 칸을 같은 높이로 나란히 둔다.
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.md,
+                    children: [
+                      for (final w in writes)
+                        Expanded(
+                          child: HomeWriteCard(
+                            icon: w.icon,
+                            label: w.label,
+                            caption: w.caption,
+                            onTap: w.onTap,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            AppEntrance(
+              index: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: HomeQuickMenu(
                   items: [
                     for (final m in menus)
@@ -45,6 +70,8 @@ class HomePage extends HookWidget {
                 ),
               ),
             ),
+
+            const SizedBox(height: AppSpacing.xl),
           ],
         ),
       ),
