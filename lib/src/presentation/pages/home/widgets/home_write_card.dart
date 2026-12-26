@@ -1,7 +1,7 @@
 import "package:material_ui/material_ui.dart";
 import "package:weus/src/presentation/theme/theme.dart";
 
-/// 홈의 쓰기 바로가기 한 칸: 아이콘, 이름, 한 줄 설명을 가운데 정렬. 카드 전체를 누를 수 있다.
+/// 홈에서 QT·PBS를 나란히 놓는 카드 하나: 위에 아이콘 타일, 아래에 이름과 한 줄 설명. 카드 전체를 누를 수 있다.
 class HomeWriteCard extends StatelessWidget {
   const HomeWriteCard({
     super.key,
@@ -25,37 +25,52 @@ class HomeWriteCard extends StatelessWidget {
 
     final text = Theme.of(context).textTheme;
 
-    return Material(
-      color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Icon(icon, size: 24, color: scheme.primary),
+    // 회색 홈 바탕 위의 흰 카드, 옅은 그림자로 살짝 띄운다.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.card,
+      ),
+      child: Material(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: Icon(icon, size: 24, color: scheme.primary),
+                ),
 
-              const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.md),
 
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: text.titleSmall!.copyWith(fontWeight: FontWeight.w700),
-              ),
+                Text(
+                  label,
+                  style: text.titleSmall!.copyWith(fontWeight: FontWeight.w700),
+                ),
 
-              const SizedBox(height: 2),
+                const SizedBox(height: 2),
 
-              Text(
-                caption,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodySmall!.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ],
+                Text(
+                  caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall!.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

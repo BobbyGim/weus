@@ -1,3 +1,5 @@
+import "package:material_ui/material_ui.dart";
+
 /// 4pt spacing scale. Use these instead of raw numbers in paddings/gaps.
 abstract final class AppSpacing {
   static const double xs = 4;
@@ -26,4 +28,11 @@ abstract final class AppRadius {
   static const double xl = 20;
 
   static const double full = 999;
+}
+
+abstract final class AppShadow {
+  /// 회색 바탕 위 흰 카드를 살짝 띄우는 옅은 그림자.
+  static const card = [
+    BoxShadow(color: Color(0x0F000000), blurRadius: 16, offset: Offset(0, 4)),
+  ];
 }

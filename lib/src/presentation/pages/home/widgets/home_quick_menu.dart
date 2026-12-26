@@ -1,4 +1,5 @@
 import "package:material_ui/material_ui.dart";
+import "package:weus/src/presentation/theme/theme.dart";
 
 import "home_quick_menu_item.dart";
 
@@ -14,7 +15,9 @@ class HomeQuickMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 칸 사이는 QT·PBS 카드 사이와 같은 12.
     return Row(
+      spacing: AppSpacing.md,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < _slots; i++)

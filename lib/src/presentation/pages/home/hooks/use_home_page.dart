@@ -43,14 +43,14 @@ useHomePage() {
     ],
     writes: [
       (
-        icon: LucideIcons600.notebookPen,
+        icon: LucideIcons600.bookHeart,
         label: "QT 쓰기",
         caption: "묵상하고 적용하기",
         onTap: () => context.push("/qt/new"),
       ),
 
       (
-        icon: LucideIcons600.notebookPen,
+        icon: LucideIcons600.bookSearch,
         label: "PBS 쓰기",
         caption: "관찰 · 해석 · 적용",
         onTap: () => context.push("/pbs/new"),

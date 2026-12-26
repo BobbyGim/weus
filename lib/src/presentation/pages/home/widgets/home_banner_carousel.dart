@@ -18,7 +18,8 @@ class HomeBannerCarousel extends HookConsumerWidget {
     final banners = banner.banners;
 
     final placeholder = ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainer,
+      // 홈 바탕(surfaceContainer)과 구분되게 한 단계 진하게.
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
     );
 
     if (banners == null) {
