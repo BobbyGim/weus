@@ -60,3 +60,4 @@ Remote is `https://BobbyGim@github.com/BobbyGim/weus.git` — the username in th
 - 코드를 작성/수정/리팩터링할 때는 `ponytail:ponytail` 스킬을 적용한다.
 - 테스트 코드(`test/`, 위젯/유닛/골든 테스트 등)는 작성하지 않는다. 검증은 `flutter analyze`와 빌드/실행으로 한다. (ponytail의 "runnable check" 규칙보다 우선)
 - 코드 주석(`//`, `///`)의 설명은 한글로 쓴다.
+- Supabase DB 마이그레이션(SQL)은 이 레포에 두지 않는다. 모두 API 서버 레포 `weus_server`의 `supabase/migrations`에서 만든다.
