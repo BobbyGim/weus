@@ -6,7 +6,7 @@ import "../network/network.dart";
 
 part "devotion_repository_impl.g.dart";
 
-/// GET /me/devotions, PUT /me/devotions/:clientId.
+/// GET /me/devotions, POST /me/devotions, PATCH /devotions/:id.
 class DevotionRepositoryImpl implements DevotionRepository {
   const DevotionRepositoryImpl(this._api);
 
@@ -43,7 +43,7 @@ class DevotionRepositoryImpl implements DevotionRepository {
   }
 
   @override
-  Future<void> save(
+  Future<int> create(
     String clientId, {
     required DevotionType type,
     required String passage,
@@ -52,11 +52,37 @@ class DevotionRepositoryImpl implements DevotionRepository {
     String? interpretation,
     String? application,
     bool completed = false,
-  }) => _api.put(
-    "/me/devotions/$clientId",
-    // 덮어쓰기라 비운 칸도 null로 보내야 서버에서도 지워진다.
+  }) async {
+    final res = await _api.post(
+      "/me/devotions",
+      body: {
+        "clientId": clientId,
+        "type": type.name,
+        "passage": passage,
+        "meditation": meditation,
+        "observation": observation,
+        "interpretation": interpretation,
+        "application": application,
+        "completed": completed,
+      },
+    ) as Map<String, dynamic>;
+
+    return res["id"] as int;
+  }
+
+  @override
+  Future<void> update(
+    int id, {
+    required String passage,
+    String? meditation,
+    String? observation,
+    String? interpretation,
+    String? application,
+    bool completed = false,
+  }) => _api.patch(
+    "/devotions/$id",
+    // 칸을 다 보낸다: 비운 칸도 null로 보내야 서버에서도 지워진다.
     body: {
-      "type": type.name,
       "passage": passage,
       "meditation": meditation,
       "observation": observation,

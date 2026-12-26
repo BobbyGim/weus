@@ -16,6 +16,9 @@ class QtWriteViewModel extends _$QtWriteViewModel {
 
   late String _clientId;
 
+  // 서버가 준 이 글의 id. 처음 보낼 때 만들어(POST) 받고, 그 뒤로는 이 id로 고친다(PATCH).
+  int? _id;
+
   // 서버 저장을 하나씩 차례로 보낸다 (늦게 도착한 예전 자동 저장이 최신 글을 덮지 않게).
   Future<void> _queue = Future.value();
 
@@ -44,7 +47,11 @@ class QtWriteViewModel extends _$QtWriteViewModel {
   void resumeDraft() {
     final clientId = _draftClientId;
 
-    if (clientId != null && ref.mounted) state = _clientId = clientId;
+    if (clientId == null || !ref.mounted) return;
+
+    _id = null;
+
+    state = _clientId = clientId;
   }
 
   /// 쓰던 글을 두고 새로 쓴다: 기기의 쓰던 글만 지운다 (서버에 자동 저장된 기록은 목록에 남는다).
@@ -72,14 +79,14 @@ class QtWriteViewModel extends _$QtWriteViewModel {
   }
 
   Future<bool> _send(Map<String, String> fields, {bool completed = false}) {
-    final sent = _queue.then((_) => _put(fields, completed: completed));
+    final sent = _queue.then((_) => _push(fields, completed: completed));
 
     _queue = sent.then((_) {}, onError: (_) {});
 
     return sent;
   }
 
-  Future<bool> _put(
+  Future<bool> _push(
     Map<String, String> fields, {
     required bool completed,
   }) async {
@@ -93,9 +100,15 @@ class QtWriteViewModel extends _$QtWriteViewModel {
 
     if (passage == null) return false;
 
-    await _devotions.save(
+    // 이어 쓰는 글이면 같은 clientId로 만들기가 처음 만든 id만 돌려주니, 글은 늘 PATCH로 쓴다.
+    final id = _id ??= await _devotions.create(
       _clientId,
       type: DevotionType.qt,
+      passage: passage,
+    );
+
+    await _devotions.update(
+      id,
       passage: passage,
       meditation: field("meditation"),
       application: field("application"),
