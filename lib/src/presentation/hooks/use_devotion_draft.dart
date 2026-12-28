@@ -15,6 +15,8 @@ import "package:weus/src/presentation/widgets/widgets.dart";
 /// [saving]은 서버에 보내는 중인지.
 /// [fields]는 지금 쓴 내용, [saveNow]는 10초를 기다리지 않고 바로 저장한다 (못 하면 이유를 알린다).
 /// [stop]은 저장 버튼으로 저장한 뒤 불러서, 그 뒤로는 자동 저장을 멈춘다.
+/// [confirm]이 false면 묻지 않고 바로 채운다 (이미 있는 글을 고칠 때: [read]가 그 글을 준다).
+/// [onReady]는 쓰던 글 확인(묻기·채우기)이 다 끝난 뒤 한 번 부른다.
 ({
   bool saving,
   Map<String, String> Function() fields,
@@ -28,6 +30,8 @@ useDevotionDraft({
   required VoidCallback resume,
   required Future<void> Function() discard,
   required Future<bool> Function(Map<String, String> fields) write,
+  bool confirm = true,
+  VoidCallback? onReady,
 }) {
   final context = useContext();
 
@@ -82,39 +86,48 @@ useDevotionDraft({
     });
   }
 
+  // 쓰던 글이 있으면 이어 쓸지 묻고 채운다.
+  Future<void> restore() async {
+    final draft = await read();
+
+    // 불러오는 사이에 이미 쓰기 시작했으면 묻지 않는다.
+    if (draft == null || !context.mounted || snapshot().isNotEmpty) return;
+
+    // 저장을 누르지 않고 나간 글만 남아 있다. 그대로 채우지 않고 이어 쓸지 묻는다.
+    final resumed =
+        !confirm ||
+        await showAppConfirmSheet(
+          context,
+          title: "저장하지 않은 $label가 있어요",
+          message: "마지막으로 쓰던 글을 이어서 쓸까요?",
+          action: "이어 쓰기",
+          cancel: "취소",
+          destructive: false,
+          actionColor: CupertinoColors.systemBlue,
+          cancelColor: CupertinoColors.systemRed,
+          dismissible: false,
+        );
+
+    if (!context.mounted) return;
+
+    if (!resumed) {
+      await discard();
+
+      return;
+    }
+
+    resume();
+
+    for (final e in draft.entries) {
+      inputs[e.key]?.text = e.value;
+    }
+
+    last.value = draft;
+  }
+
   useEffect(() {
-    read().then((draft) async {
-      // 불러오는 사이에 이미 쓰기 시작했으면 묻지 않는다.
-      if (draft == null || !context.mounted || snapshot().isNotEmpty) return;
-
-      // 저장을 누르지 않고 나간 글만 남아 있다. 그대로 채우지 않고 이어 쓸지 묻는다.
-      final resumed = await showAppConfirmSheet(
-        context,
-        title: "저장하지 않은 $label가 있어요",
-        message: "마지막으로 쓰던 글을 이어서 쓸까요?",
-        action: "이어 쓰기",
-        cancel: "취소",
-        destructive: false,
-        actionColor: CupertinoColors.systemBlue,
-        cancelColor: CupertinoColors.systemRed,
-        dismissible: false,
-      );
-
-      if (!context.mounted) return;
-
-      if (!resumed) {
-        await discard();
-
-        return;
-      }
-
-      resume();
-
-      for (final e in draft.entries) {
-        inputs[e.key]?.text = e.value;
-      }
-
-      last.value = draft;
+    restore().whenComplete(() {
+      if (context.mounted) onReady?.call();
     });
 
     final timer = Timer.periodic(const Duration(seconds: 10), (_) => flush());
@@ -125,6 +138,12 @@ useDevotionDraft({
       flush(closing: true);
     };
   }, const []);
+
+  // 앱이 가려지면(곧 꺼질 수 있음) 10초를 기다리지 않고 바로 보낸다. 기도 타이머는 그보다 앞선 inactive에서
+  // 기도 시간을 넣어 두니, 여기서 그 시간까지 함께 보낸다.
+  useOnAppLifecycleStateChange((_, state) {
+    if (state == AppLifecycleState.hidden) flush();
+  });
 
   return (
     saving: sending.value > 0,

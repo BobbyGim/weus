@@ -17,29 +17,26 @@ abstract interface class DevotionRepository {
   /// 오늘(한국 날짜)이 드는 PBS 주의 본문("창세기 1:1-31")과 기간(첫날·마지막 날). 관리자가 정하지 않았으면 null.
   Future<({String passage, DateTime start, DateTime end})?> pbsWeek();
 
-  /// 새 글을 만들고 서버 id를 돌려준다. 같은 [clientId]로 다시 부르면(재시도, 쓰던 글 이어 쓰기)
-  /// 새로 만들지 않고 처음 만든 id를 준다. 비어 있는 칸은 null로 넘긴다.
-  /// 저장 버튼이면 [completed]를 true로 (다 쓴 글로 표시, 되돌리지 않는다).
+  /// 글 한 편. [isMine]이 true일 때만 고칠 수 있다. 없거나 볼 수 없는 글이면 네트워크 오류를 던진다.
+  Future<({Devotion devotion, bool isMine})> detail(int id);
+
+  /// 본문만 넣은 새 글을 만들고 서버 id를 돌려준다. 칸은 그 뒤 [update]로 쓴다. 같은 [clientId]로 다시 부르면
+  /// (재시도, 쓰던 글 이어 쓰기) 새로 만들지 않고 처음 만든 id를 준다.
   Future<int> create(
     String clientId, {
     required DevotionType type,
     required String passage,
-    String? meditation,
-    String? observation,
-    String? interpretation,
-    String? application,
-    bool completed = false,
   });
 
-  /// [id] 글 전체를 덮어쓴다 (자동 저장도 이것). 비어 있는 칸은 null로 넘긴다.
+  /// [id] 글 전체를 덮어쓴다 (자동 저장도 이것). [sections]는 그 type의 칸 이름 → 글, 빈 칸은 빼고 넘긴다.
+  /// [prayerSeconds]는 QT 기도 시간 (null이면 보내지 않아 서버 값 그대로).
   /// [completed]가 true면 다 쓴 글로 표시한다 (false는 무시, 되돌리지 않는다).
   Future<void> update(
     int id, {
+    required DevotionType type,
     required String passage,
-    String? meditation,
-    String? observation,
-    String? interpretation,
-    String? application,
+    required Map<String, String> sections,
+    int? prayerSeconds,
     bool completed = false,
   });
 }

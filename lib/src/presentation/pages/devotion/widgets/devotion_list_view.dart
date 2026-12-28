@@ -74,12 +74,12 @@ class DevotionListView extends StatelessWidget {
                   passage: d.passage,
                   date: d.createdAt.toLocal(),
                   draft: !d.completed,
-                  // 쓴 칸 중 첫 칸을 미리 보여 준다.
+                  // 쓴 칸 중 쓰는 순서로 첫 칸을 미리 보여 준다.
                   preview:
-                      d.meditation ??
-                      d.observation ??
-                      d.interpretation ??
-                      d.application ??
+                      d.type.sections
+                          .map((s) => d.sections[s.key])
+                          .nonNulls
+                          .firstOrNull ??
                       "",
                 );
               },
