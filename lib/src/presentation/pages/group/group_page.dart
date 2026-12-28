@@ -70,12 +70,15 @@ class GroupPage extends HookConsumerWidget {
         NotificationListener<ScrollNotification>(
           onNotification: page.onScroll,
           child: ListView(
-            // 마지막 카드가 + 버튼에 가리지 않게 아래를 띄운다.
-            padding: const EdgeInsets.fromLTRB(
+            // 마지막 카드가 + 버튼과 탭 캡슐(뒤가 비치는 하단 탭)에 가리지 않게 아래를 띄운다.
+            padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
               0,
               AppSpacing.lg,
-              AppSpacing.lg + 56 + AppSpacing.lg,
+              AppSpacing.lg +
+                  56 +
+                  AppSpacing.lg +
+                  MediaQuery.paddingOf(context).bottom,
             ),
             children: [
               const AppHeader(inset: false),
@@ -181,7 +184,8 @@ class GroupPage extends HookConsumerWidget {
 
             Positioned(
               right: AppSpacing.lg,
-              bottom: AppSpacing.lg,
+              // 탭 캡슐(뒤가 비치는 하단 탭) 위에 뜨게 한다.
+              bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
               child: AppEntrance(
                 index: 1,
                 child: AppFab(

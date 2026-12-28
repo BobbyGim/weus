@@ -27,21 +27,27 @@ class SchedulePage extends HookConsumerWidget {
       );
     }
 
-    return const Column(
+    return Column(
       children: [
-        AppHeader(),
+        const AppHeader(),
 
         Expanded(
-          child: Stack(
-            children: [
-              AppEntrance(child: ScheduleCalendar()),
+          // 달력과 + 버튼이 탭 캡슐(뒤가 비치는 하단 탭) 위에서 끝나게 한다.
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.paddingOf(context).bottom,
+            ),
+            child: const Stack(
+              children: [
+                AppEntrance(child: ScheduleCalendar()),
 
-              Positioned(
-                right: AppSpacing.lg,
-                bottom: AppSpacing.lg,
-                child: AppEntrance(index: 1, child: ScheduleAddButton()),
-              ),
-            ],
+                Positioned(
+                  right: AppSpacing.lg,
+                  bottom: AppSpacing.lg,
+                  child: AppEntrance(index: 1, child: ScheduleAddButton()),
+                ),
+              ],
+            ),
           ),
         ),
       ],

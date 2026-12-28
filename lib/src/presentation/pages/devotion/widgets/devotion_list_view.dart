@@ -91,10 +91,14 @@ class DevotionListView extends StatelessWidget {
               child: AppLoadMore(failed: list.failed, onRetry: onLoadMore),
             ),
 
-          // 마지막 카드가 + 버튼에 가리지 않게 아래를 띄운다.
-          const SliverPadding(
+          // 마지막 카드가 + 버튼과 탭 캡슐(뒤가 비치는 하단 탭)에 가리지 않게 아래를 띄운다.
+          SliverPadding(
             padding: EdgeInsets.only(
-              bottom: AppSpacing.lg + 56 + AppSpacing.lg,
+              bottom:
+                  AppSpacing.lg +
+                  56 +
+                  AppSpacing.lg +
+                  MediaQuery.paddingOf(context).bottom,
             ),
           ),
         ],

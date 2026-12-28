@@ -25,6 +25,9 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
+      // 떠 있는 탭 캡슐 뒤로 화면 내용이 비치게 (캡슐 둘레가 흰 띠로 덮이지 않게).
+      // 탭 바 높이는 아래 여백(MediaQuery padding)으로 넘어가 목록 끝이 캡슐에 가리지 않는다.
+      extendBody: true,
       // 헤더는 고정하지 않고 각 탭 화면 맨 위에 둔다 (AppHeader). 상태 표시줄 아래부터 그린다.
       body: SafeArea(bottom: false, child: shell),
       bottomNavigationBar: AppTabBar(

@@ -80,7 +80,8 @@ class DevotionPage extends HookConsumerWidget {
 
         Positioned(
           right: AppSpacing.lg,
-          bottom: AppSpacing.lg,
+          // 탭 캡슐(뒤가 비치는 하단 탭) 위에 뜨게 한다.
+          bottom: AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
           child: AppFab(
             icon: LucideIcons.plus,
             tooltip: "${page.label} 작성",

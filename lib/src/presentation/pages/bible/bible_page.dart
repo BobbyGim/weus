@@ -59,11 +59,12 @@ class BiblePage extends HookConsumerWidget {
                 // 고른 절로 스크롤하려면 그 줄이 그려져 있어야 해서 한 장을 다 그린다 (최대 176절).
                 SliverPadding(
                   // 절 줄 안쪽 8을 더해 본문이 화면 가장자리에서 20.
-                  padding: const EdgeInsets.fromLTRB(
+                  // 아래는 탭 캡슐(뒤가 비치는 하단 탭) 높이만큼 더 띄운다.
+                  padding: EdgeInsets.fromLTRB(
                     AppSpacing.md,
                     AppSpacing.sm,
                     AppSpacing.md,
-                    AppSpacing.xxxl,
+                    AppSpacing.xxxl + MediaQuery.paddingOf(context).bottom,
                   ),
                   sliver: SliverToBoxAdapter(
                     child: Column(
