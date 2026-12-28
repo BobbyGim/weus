@@ -6,7 +6,8 @@ import "../network/network.dart";
 
 part "devotion_repository_impl.g.dart";
 
-/// GET /me/devotions, POST /me/devotions, PATCH /devotions/:id.
+/// GET /me/devotions, GET /me/devotions/qt/today, GET /me/devotions/pbs/this-week, GET /pbs/week,
+/// POST /me/devotions, PATCH /devotions/:id.
 class DevotionRepositoryImpl implements DevotionRepository {
   const DevotionRepositoryImpl(this._api);
 
@@ -39,6 +40,36 @@ class DevotionRepositoryImpl implements DevotionRepository {
           ),
       ],
       nextCursor: page["nextCursor"] as String?,
+    );
+  }
+
+  @override
+  Future<bool> qtDoneToday() async {
+    final res =
+        await _api.get("/me/devotions/qt/today") as Map<String, dynamic>;
+
+    return res["done"] as bool;
+  }
+
+  @override
+  Future<bool> pbsDoneThisWeek() async {
+    final res =
+        await _api.get("/me/devotions/pbs/this-week") as Map<String, dynamic>;
+
+    return res["done"] as bool;
+  }
+
+  @override
+  Future<({String passage, DateTime start, DateTime end})?> pbsWeek() async {
+    final week = await _api.get("/pbs/week") as Map<String, dynamic>?;
+
+    if (week == null) return null;
+
+    // 날짜는 "2026-12-21" 형식이라 시간 없이 그 날로 읽힌다.
+    return (
+      passage: week["passage"] as String,
+      start: DateTime.parse(week["startDate"] as String),
+      end: DateTime.parse(week["endDate"] as String),
     );
   }
 
@@ -96,3 +127,21 @@ class DevotionRepositoryImpl implements DevotionRepository {
 @Riverpod(keepAlive: true)
 DevotionRepository devotionRepository(Ref ref) =>
     DevotionRepositoryImpl(ref.watch(apiClientProvider));
+
+/// 이번 PBS 주의 본문과 기간 (관리자가 정하지 않았으면 null). 홈 카드와 PBS 작성의 "금주 PBS 하기"가 같이 쓴다:
+/// 홈 탭이 보고 있는 동안은 받아 둔 값을 그대로 써서 다시 부르지 않는다.
+@riverpod
+Future<({String passage, DateTime start, DateTime end})?> pbsWeek(Ref ref) =>
+    ref.watch(devotionRepositoryProvider).pbsWeek();
+
+/// 다 썼는지: QT는 오늘, PBS는 이번 주. 여러 화면이 같이 본다 (홈이 보여 주고, 작성 화면이
+/// 저장하면 그 종류만 invalidate해서 그쪽 요청만 다시 나간다).
+@riverpod
+Future<bool> devotionDone(Ref ref, DevotionType type) {
+  final devotions = ref.watch(devotionRepositoryProvider);
+
+  return switch (type) {
+    DevotionType.qt => devotions.qtDoneToday(),
+    DevotionType.pbs => devotions.pbsDoneThisWeek(),
+  };
+}
