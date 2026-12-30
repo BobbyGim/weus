@@ -6,6 +6,7 @@ export "app_fab.dart";
 export "app_field_suffix.dart";
 export "app_header.dart";
 export "app_leave_guard.dart";
+export "app_leave_swipe.dart";
 export "app_load_more.dart";
 export "app_loading_overlay.dart";
 export "app_profile_button.dart";

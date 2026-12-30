@@ -15,9 +15,12 @@ class AppBackButton extends StatelessWidget {
       tooltip: "뒤로",
       icon: const Icon(LucideIcons.chevronLeft),
       // maybePop이라 화면의 PopScope(예: AppLeaveGuard)가 나가기를 막을 수 있다.
-      onPressed: () => context.canPop()
-          ? Navigator.of(context).maybePop()
-          : context.go(fallback),
+      // 돌아갈 화면이 없으면(딥링크) false라 fallback으로 간다. 이때도 PopScope가 먼저 막을 수 있다.
+      onPressed: () async {
+        final handled = await Navigator.of(context).maybePop();
+
+        if (!handled && context.mounted) context.go(fallback);
+      },
     );
   }
 }
