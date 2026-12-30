@@ -5,13 +5,14 @@ import "package:material_ui/material_ui.dart";
 import "package:weus/src/data/data.dart";
 import "package:weus/src/domain/domain.dart";
 
-typedef _Nav = ({BiblePlace place, String label});
+typedef _Nav = ({String label, VoidCallback? onTap});
 
 /// 성경 탭: 기기에 저장된 마지막 곳([biblePlaceProvider])의 장 본문.
 /// [chapter]는 저장된 곳을 읽는 동안 null. [title]은 "창세기 1장". [error]는 본문을 못 받았을 때 안내.
 /// [openPicker]는 성경 선택 화면을 연다. 거기서 절까지 고르면 그곳으로 바뀌고 저장된다.
 /// 고른 절([verse])은 [verseKey]를 단 줄로 스크롤해 강조하고, 이전·다음 장으로 넘기면 맨 위부터.
 /// [sectionsAt]은 절 번호 → 그 절 위에 붙는 소제목들.
+/// [prev]·[next]는 이전·다음 장 (없으면 null). 성경 목록을 받기 전에는 어디로 갈지 몰라 onTap이 null이다.
 ({
   AsyncValue<BibleChapter>? chapter,
   String title,
@@ -24,7 +25,6 @@ typedef _Nav = ({BiblePlace place, String label});
   VoidCallback refresh,
   _Nav? prev,
   _Nav? next,
-  void Function(_Nav nav) go,
 })
 useBiblePage(WidgetRef ref) {
   final context = useContext();
@@ -50,8 +50,14 @@ useBiblePage(WidgetRef ref) {
 
   final book = index < 0 ? null : all[index];
 
-  _Nav nav(BibleBook b, int c) =>
-      (place: (bookId: b.id, chapter: c, verse: null), label: "${b.name} $c장");
+  _Nav nav(BibleBook b, int c) => (
+    label: "${b.name} $c장",
+    onTap: () => ref.read(biblePlaceProvider.notifier).set((
+      bookId: b.id,
+      chapter: c,
+      verse: null,
+    )),
+  );
 
   _Nav? prev;
 
@@ -69,6 +75,15 @@ useBiblePage(WidgetRef ref) {
       next = nav(book, place.chapter + 1);
     } else if (index < all.length - 1) {
       next = nav(all[index + 1], 1);
+    }
+  } else {
+    // 성경 목록을 기다리는 동안에도 버튼 자리는 보인다. 창세기 1장이면 앞 장이 없어 이전은 비운다.
+    const waiting = (label: "", onTap: null);
+
+    next = waiting;
+
+    if (place != null && (place.bookId, place.chapter) != (1, 1)) {
+      prev = waiting;
     }
   }
 
@@ -95,8 +110,6 @@ useBiblePage(WidgetRef ref) {
 
     return null;
   }, [loaded, place?.bookId, place?.chapter, place?.verse]);
-
-  void set(BiblePlace p) => ref.read(biblePlaceProvider.notifier).set(p);
 
   final name = book?.name ?? data?.value?.bookName;
 
@@ -131,6 +144,5 @@ useBiblePage(WidgetRef ref) {
     },
     prev: prev,
     next: next,
-    go: (n) => set(n.place),
   );
 }

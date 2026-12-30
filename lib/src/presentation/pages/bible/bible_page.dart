@@ -111,8 +111,8 @@ class BiblePage extends HookConsumerWidget {
         BibleChapterNav(
           prevLabel: page.prev?.label,
           nextLabel: page.next?.label,
-          onPrev: () => page.go(page.prev!),
-          onNext: () => page.go(page.next!),
+          onPrev: page.prev?.onTap,
+          onNext: page.next?.onTap,
         ),
       ],
     );
