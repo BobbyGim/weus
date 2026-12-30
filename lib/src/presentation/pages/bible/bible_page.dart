@@ -82,10 +82,13 @@ class BiblePage extends HookConsumerWidget {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 2),
                             child: BibleVerseRow(
-                              key: v.verse == page.verse ? page.verseKey : null,
+                              key: v.verse == page.verses.firstOrNull
+                                  ? page.verseKey
+                                  : null,
                               verse: v.verse,
                               text: v.text,
-                              focused: v.verse == page.verse,
+                              focused: page.verses.contains(v.verse),
+                              onTap: () => page.tapVerse(v.verse),
                             ),
                           ),
                         ],

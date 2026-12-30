@@ -19,7 +19,7 @@ class BiblePlaceNotifier extends _$BiblePlaceNotifier {
   Future<BiblePlace> build() async => (
     bookId: await _prefs.getInt(_bookKey) ?? 1,
     chapter: await _prefs.getInt(_chapterKey) ?? 1,
-    verse: null,
+    verses: const <int>{},
   );
 
   /// 화면은 바로 바꾸고, 저장은 뒤에서 한다.

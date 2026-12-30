@@ -10,14 +10,16 @@ typedef _Nav = ({String label, VoidCallback? onTap});
 /// 성경 탭: 기기에 저장된 마지막 곳([biblePlaceProvider])의 장 본문.
 /// [chapter]는 저장된 곳을 읽는 동안 null. [title]은 "창세기 1장". [error]는 본문을 못 받았을 때 안내.
 /// [openPicker]는 성경 선택 화면을 연다. 거기서 절까지 고르면 그곳으로 바뀌고 저장된다.
-/// 고른 절([verse])은 [verseKey]를 단 줄로 스크롤해 강조하고, 이전·다음 장으로 넘기면 맨 위부터.
+/// 거기서 고른 절은 [verseKey]를 단 줄로 스크롤해 강조하고, 이전·다음 장으로 넘기면 맨 위부터.
+/// [verses]는 강조된 절들. [tapVerse]는 본문에서 누른 절을 더하거나 뺀다 (스크롤은 그대로).
 /// [sectionsAt]은 절 번호 → 그 절 위에 붙는 소제목들.
 /// [prev]·[next]는 이전·다음 장 (없으면 null). 성경 목록을 받기 전에는 어디로 갈지 몰라 onTap이 null이다.
 ({
   AsyncValue<BibleChapter>? chapter,
   String title,
   String? error,
-  int? verse,
+  Set<int> verses,
+  void Function(int verse) tapVerse,
   Map<int, List<({int verse, int level, String title})>> sectionsAt,
   ScrollController scroll,
   GlobalKey verseKey,
@@ -55,7 +57,7 @@ useBiblePage(WidgetRef ref) {
     onTap: () => ref.read(biblePlaceProvider.notifier).set((
       bookId: b.id,
       chapter: c,
-      verse: null,
+      verses: const <int>{},
     )),
   );
 
@@ -89,14 +91,23 @@ useBiblePage(WidgetRef ref) {
 
   final loaded = data?.hasValue ?? false;
 
+  // 본문에서 눌러 바뀐 곳. 이미 보고 있는 절이라 스크롤하지 않는다.
+  final tapped = useRef<BiblePlace?>(null);
+
   // 본문이 그려진 다음 프레임에: 고른 절이 있으면 화면 위쪽 1/4쯤 오게, 없으면 맨 위로.
   useEffect(() {
     if (!loaded || place == null) return null;
 
+    final byTap = tapped.value == place;
+
+    tapped.value = null;
+
+    if (byTap) return null;
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = verseKey.currentContext;
 
-      if (place.verse != null && target != null) {
+      if (place.verses.isNotEmpty && target != null) {
         Scrollable.ensureVisible(
           target,
           alignment: 0.25,
@@ -109,7 +120,7 @@ useBiblePage(WidgetRef ref) {
     });
 
     return null;
-  }, [loaded, place?.bookId, place?.chapter, place?.verse]);
+  }, [loaded, place?.bookId, place?.chapter, place?.verses]);
 
   final name = book?.name ?? data?.value?.bookName;
 
@@ -129,7 +140,22 @@ useBiblePage(WidgetRef ref) {
       ApiException(:final message) => message,
       _ => "본문을 불러오지 못했어요",
     },
-    verse: place?.verse,
+    verses: place?.verses ?? const {},
+    tapVerse: (v) {
+      if (place == null) return;
+
+      final next = (
+        bookId: place.bookId,
+        chapter: place.chapter,
+        verses: place.verses.contains(v)
+            ? place.verses.difference({v})
+            : {...place.verses, v},
+      );
+
+      tapped.value = next;
+
+      ref.read(biblePlaceProvider.notifier).set(next);
+    },
     sectionsAt: sectionsAt,
     scroll: scroll,
     verseKey: verseKey,

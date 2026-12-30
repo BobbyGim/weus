@@ -105,7 +105,7 @@ class BibleSelectPage extends HookConsumerWidget {
                 BibleNumberGrid(
                   count: book.verseCounts.length,
                   unit: "장",
-                  selected: chapter,
+                  selected: {?chapter},
                   onTap: page.pickChapter,
                 ),
 
@@ -117,7 +117,7 @@ class BibleSelectPage extends HookConsumerWidget {
                     key: ValueKey(chapter),
                     count: book.verseCounts[chapter - 1],
                     unit: "절",
-                    selected: page.verse,
+                    selected: page.verses,
                     onTap: page.pickVerse,
                   ),
               ],

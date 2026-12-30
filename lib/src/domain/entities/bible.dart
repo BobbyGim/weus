@@ -19,5 +19,5 @@ typedef BibleChapter = ({
   List<({int verse, int level, String title})> sections,
 });
 
-/// 성경 탭에서 보고 있는 곳. [verse]가 있으면 그 절로 스크롤해 강조한다.
-typedef BiblePlace = ({int bookId, int chapter, int? verse});
+/// 성경 탭에서 보고 있는 곳. [verses]는 강조할 절들 (없으면 빈 묶음).
+typedef BiblePlace = ({int bookId, int chapter, Set<int> verses});

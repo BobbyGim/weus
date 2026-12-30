@@ -21,7 +21,7 @@ const _oldTestamentLast = 39;
   AsyncValue<BibleBooks> books,
   BibleBook? book,
   int? chapter,
-  int? verse,
+  Set<int> verses,
   void Function(BibleBook book) pickBook,
   void Function(int chapter) pickChapter,
   void Function(int verse) pickVerse,
@@ -89,12 +89,12 @@ useBibleSelectPage(WidgetRef ref) {
     book: book,
     chapter: chapter.value,
     // 성경 탭에서 보고 있는 장을 고른 상태면 그때 고른 절을 표시한다.
-    verse:
+    verses:
         current != null &&
             current.bookId == bookId.value &&
             current.chapter == chapter.value
-        ? current.verse
-        : null,
+        ? current.verses
+        : const {},
     pickBook: (b) {
       bookId.value = b.id;
 
@@ -112,7 +112,7 @@ useBibleSelectPage(WidgetRef ref) {
       ref.read(biblePlaceProvider.notifier).set((
         bookId: bookId.value,
         chapter: chapter.value!,
-        verse: v,
+        verses: {v},
       ));
 
       context.pop();

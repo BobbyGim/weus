@@ -16,7 +16,7 @@ class BibleNumberGrid extends StatelessWidget {
   /// 스크린 리더용 단위 ("장", "절").
   final String unit;
 
-  final int? selected;
+  final Set<int> selected;
 
   final void Function(int n) onTap;
 
@@ -36,7 +36,7 @@ class BibleNumberGrid extends StatelessWidget {
       ),
       itemCount: count,
       itemBuilder: (_, i) {
-        final on = selected == i + 1;
+        final on = selected.contains(i + 1);
 
         // 버튼 모양(회색 칸) 없이 숫자만. 누르면 숫자 둘레 원으로 반응한다.
         return Material(
