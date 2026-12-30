@@ -18,6 +18,7 @@ class DevotionListView extends StatelessWidget {
     required this.onScroll,
     required this.onRetry,
     required this.onLoadMore,
+    required this.onOpen,
   });
 
   final AsyncValue<DevotionList> data;
@@ -34,6 +35,9 @@ class DevotionListView extends StatelessWidget {
 
   /// 다음 페이지를 다시 불러온다.
   final VoidCallback onLoadMore;
+
+  /// 글 id로 상세를 연다.
+  final ValueChanged<int> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +85,7 @@ class DevotionListView extends StatelessWidget {
                           .nonNulls
                           .firstOrNull ??
                       "",
+                  onTap: () => onOpen(d.id),
                 );
               },
             ),

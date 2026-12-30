@@ -63,6 +63,7 @@ class DevotionPage extends HookConsumerWidget {
                   onScroll: page.qt.onScroll,
                   onRetry: page.qt.refresh,
                   onLoadMore: page.qt.loadMore,
+                  onOpen: page.qt.open,
                 ),
 
                 DevotionListView(
@@ -72,6 +73,7 @@ class DevotionPage extends HookConsumerWidget {
                   onScroll: page.pbs.onScroll,
                   onRetry: page.pbs.refresh,
                   onLoadMore: page.pbs.loadMore,
+                  onOpen: page.pbs.open,
                 ),
               ],
             ),

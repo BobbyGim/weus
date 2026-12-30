@@ -142,6 +142,37 @@ GoRouter router(Ref ref) {
                 builder: (_, state) => DevotionPage(
                   pbs: state.uri.queryParameters["tab"] == "pbs",
                 ),
+                routes: [
+                  // QT·PBS 상세와 그 위의 수정 (?type=qt면 QT, 아니면 PBS).
+                  GoRoute(
+                    path: ":id",
+                    parentNavigatorKey: rootKey,
+                    pageBuilder: (_, state) => CupertinoPage(
+                      key: state.pageKey,
+                      child: DevotionDetailPage(
+                        // 숫자가 아니면 없는 글로 연다.
+                        id: int.tryParse(state.pathParameters["id"]!) ?? 0,
+                      ),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: "edit",
+                        parentNavigatorKey: rootKey,
+                        pageBuilder: (_, state) {
+                          final id =
+                              int.tryParse(state.pathParameters["id"]!) ?? 0;
+
+                          return CupertinoPage(
+                            key: state.pageKey,
+                            child: state.uri.queryParameters["type"] == "qt"
+                                ? QtWritePage(id: id)
+                                : PbsWritePage(id: id),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
