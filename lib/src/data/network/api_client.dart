@@ -175,6 +175,14 @@ Map<String, Object?>? _clean(Map<String, Object?>? query) => query == null
     ? null
     : {for (final MapEntry(:key, :value) in query.entries) key: ?value};
 
+/// provider가 실패했을 때 Riverpod이 다시 부를지 (ProviderScope의 retry). 기본값은 최대 10번이라 줄인다.
+/// 서버가 답한 거절([ApiException]: 없는 글, 권한, 서버 오류)은 다시 보내도 같아서 부르지 않고,
+/// 연결 실패([DioException])만 1초, 3초 뒤 두 번 더 부른다. 그 뒤로는 화면의 다시 시도로.
+Duration? apiRetry(int retryCount, Object error) =>
+    error is DioException && retryCount < 2
+    ? Duration(seconds: retryCount == 0 ? 1 : 3)
+    : null;
+
 /// bootstrap()에서 [ApiClient.open]으로 만든 것을 넣어 준다.
 @Riverpod(keepAlive: true)
 ApiClient apiClient(Ref ref) =>

@@ -33,6 +33,7 @@ Future<void> bootstrap(String flavor) async {
   runApp(
     ProviderScope(
       overrides: [apiClientProvider.overrideWithValue(api)],
+      retry: apiRetry,
       child: const MyApp(),
     ),
   );
