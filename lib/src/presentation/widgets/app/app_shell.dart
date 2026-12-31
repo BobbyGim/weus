@@ -1,3 +1,4 @@
+import "package:flutter/services.dart";
 import "package:go_router/go_router.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:lucide_icons_flutter/lucide_icons.dart";
@@ -36,6 +37,8 @@ class AppShell extends ConsumerWidget {
         // Re-tapping the current tab pops it back to its root. 어느 탭이든 누르면
         // 그 탭 목록을 맨 위로 (TabScrollReset).
         onSelect: (i) {
+          HapticFeedback.lightImpact();
+
           shell.goBranch(i, initialLocation: i == shell.currentIndex);
 
           ref.read(tabSelectionProvider.notifier).select(_tabs[i].path);
