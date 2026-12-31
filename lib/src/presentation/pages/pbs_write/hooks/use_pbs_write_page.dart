@@ -59,7 +59,7 @@ const _hints = {
 /// 소제목 포함, 받는 중이면 [chaptersLoading])을 보여 주기만 하고 따로 저장하지 않는다. [id]가 있으면 그 글을 받아 채우고 고친다([editing]).
 /// [passage]는 고른 본문, [pickPassage]는 금주 PBS 본문과 성경 선택 중 골라 본문을 정한다(바꿀 때는 묻고, 바꾸면 비우고 처음부터). [step]은 지금 칸(0부터), [label]은 그 칸 이름,
 /// [field]는 글 칸의 안내 문구·입력 컨트롤러, [total]은 칸 수.
-/// [next]는 다음 칸으로(마지막 칸이면 저장), 본문을 적어야 켜지고 저장하는 동안([sending])은 꺼진다.
+/// [next]는 다음 칸으로(마지막 칸이면 저장), 본문이 있고 글 칸이면 글을 써야 켜지고 저장하는 동안([sending])은 꺼진다.
 /// [prev]는 앞 칸으로(첫 칸이면 null). 저장하면 [done]이 되어 완료 화면을 보이고, [close]로 true를 돌려주며 닫는다.
 /// 쓰는 동안 10초마다 서버에 자동 저장하고([draftSaving]은 보내는 중, [saveDraft]는 바로 저장),
 /// 새로 쓰다가 저장을 누르지 않고 나갔다 다시 열면 이어 쓸지 묻는다 (그래서 나갈 때 묻지 않는다).
@@ -247,6 +247,10 @@ usePbsWritePage(WidgetRef ref, {int? id}) {
       ? null
       : DevotionType.pbs.sections[step.value - 1];
 
+  final blank =
+      section != null &&
+      DevotionListFormatter.isBlank(sections[section.key]!.text);
+
   // 읽기에서 보여 줄 본문 (소제목 포함). 본문이 바뀔 때만 다시 받는다.
   final reading = usePassageReading(ref, passage.text.trim());
 
@@ -293,7 +297,7 @@ usePbsWritePage(WidgetRef ref, {int? id}) {
     sending: sending.value,
     draftSaving: draft.saving,
     saveDraft: draft.saveNow,
-    next: passage.text.trim().isEmpty || sending.value
+    next: passage.text.trim().isEmpty || blank || sending.value
         ? null
         : last
         ? save

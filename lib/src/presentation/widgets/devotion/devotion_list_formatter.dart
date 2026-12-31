@@ -7,6 +7,12 @@ class DevotionListFormatter extends TextInputFormatter {
 
   static final _item = RegExp(r"^(- |(\d+)\. )");
 
+  static final _blankLine = RegExp(r"^\s*(-|\d+\.)?\s*$");
+
+  /// 쓴 글이 없는지: 비었거나 띄어쓰기·엔터·목록 기호뿐이면 true.
+  static bool isBlank(String text) =>
+      text.split("\n").every(_blankLine.hasMatch);
+
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,

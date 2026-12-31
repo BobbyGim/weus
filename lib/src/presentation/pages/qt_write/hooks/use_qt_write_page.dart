@@ -33,7 +33,7 @@ const _hints = {
 /// 읽기([step] 1)는 고른 본문의 장들([chapters], 소제목 포함, 받는 중이면 [chaptersLoading])을 보여 주기만 하고 따로 저장하지 않는다.
 /// 기도 시간은 이 글의 기도 시간(prayerSeconds)으로 칸들과 함께 저장되고, 이어 쓰거나 고칠 때는 그 시간부터 이어서 잰다.
 /// [passage]는 고른 본문, [pickPassage]는 본문을 다시 고른다(바꿀지 묻고, 바꾸면 기도 시간만 남기고 비운 뒤 읽기부터). [field]는 글 칸(관찰부터, 기도·읽기면 null)의 이름·안내 문구·입력 컨트롤러, [total]은 칸 수.
-/// [next]는 다음 칸으로(기도를 시작하기 전이면 기도 시작, 마지막 칸이면 저장, 이름은 [nextLabel], 다음 칸으로 갈 때는 null), 본문이 있어야 켜지고
+/// [next]는 다음 칸으로(기도를 시작하기 전이면 기도 시작, 마지막 칸이면 저장, 이름은 [nextLabel], 다음 칸으로 갈 때는 null), 본문이 있고 글 칸이면 글을 써야 켜지고
 /// 저장하는 동안([sending])은 꺼진다. [prev]는 앞 칸으로(첫 칸이면 null).
 /// 저장하면 [done]이 되어 완료 화면을 보이고, [close]로 true를 돌려주며 닫는다.
 /// 쓰는 동안 10초마다 서버에 자동 저장하고([draftSaving]은 보내는 중, [saveDraft]는 바로 저장),
@@ -180,6 +180,10 @@ useQtWritePage(WidgetRef ref, {int? id}) {
       ? null
       : DevotionType.qt.sections[step.value - 2];
 
+  final blank =
+      section != null &&
+      DevotionListFormatter.isBlank(sections[section.key]!.text);
+
   // 읽기에서 보여 줄 본문 (소제목 포함). 본문이 바뀔 때만 다시 받는다.
   final reading = usePassageReading(ref, passage.text.trim());
 
@@ -261,7 +265,7 @@ useQtWritePage(WidgetRef ref, {int? id}) {
         : last
         ? "저장"
         : null,
-    next: passage.text.trim().isEmpty || sending.value
+    next: passage.text.trim().isEmpty || blank || sending.value
         ? null
         : last
         ? save
