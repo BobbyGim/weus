@@ -16,10 +16,6 @@ class PbsWritePage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final form = usePbsWritePage(ref, id: id);
 
-    final text = Theme.of(context).textTheme;
-
-    final colors = Theme.of(context).colorScheme;
-
     final field = form.field;
 
     if (form.done) {
@@ -74,25 +70,7 @@ class PbsWritePage extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 지금 하는 칸 이름(읽기 → 문단 나누기 → … → 즉시 취해야 할 것)과 몇 번째인지(숫자와 막대).
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(form.label, style: text.titleMedium),
-                      ),
-
-                      Text(
-                        "${form.step + 1} / ${form.total}",
-                        style: text.labelMedium!.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: AppSpacing.sm),
-
-                  DevotionStepBar(step: form.step, total: form.total),
+                  DevotionStepBar(step: form.step, labels: form.labels),
 
                   const SizedBox(height: AppSpacing.xl),
 

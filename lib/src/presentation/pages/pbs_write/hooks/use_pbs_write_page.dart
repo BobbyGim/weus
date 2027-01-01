@@ -57,20 +57,19 @@ const _hints = {
 /// PBS 작성·수정 폼: 새로 쓰면 열자마자 본문 고르기 시트를 띄우고(고르지 않고 닫으면 화면도 닫는다), 읽기 → 문단 나누기 → 한 줄 요약 → 믿어야 할 것 →
 /// 감사 찬양 → 회개 → 간구 → 즉시 취해야 할 것을 한 칸씩 차례로 한다. 읽기([step] 0, [field]는 null)는 본문의 장들([chapters],
 /// 소제목 포함, 받는 중이면 [chaptersLoading])을 보여 주기만 하고 따로 저장하지 않는다. [id]가 있으면 그 글을 받아 채우고 고친다([editing]).
-/// [passage]는 고른 본문, [pickPassage]는 금주 PBS 본문과 성경 선택 중 골라 본문을 정한다(바꿀 때는 묻고, 바꾸면 비우고 처음부터). [step]은 지금 칸(0부터), [label]은 그 칸 이름,
-/// [field]는 글 칸의 안내 문구·입력 컨트롤러, [total]은 칸 수.
+/// [passage]는 고른 본문, [pickPassage]는 금주 PBS 본문과 성경 선택 중 골라 본문을 정한다(바꿀 때는 묻고, 바꾸면 비우고 처음부터). [step]은 지금 칸(0부터), [labels]는 칸 이름들(차례대로),
+/// [field]는 글 칸의 안내 문구·입력 컨트롤러.
 /// [next]는 다음 칸으로(마지막 칸이면 저장), 본문이 있고 글 칸이면 글을 써야 켜지고 저장하는 동안([sending])은 꺼진다.
 /// [prev]는 앞 칸으로(첫 칸이면 null). 저장하면 [done]이 되어 완료 화면을 보이고, [close]로 true를 돌려주며 닫는다.
 /// 쓰는 동안 10초마다 서버에 자동 저장하고([draftSaving]은 보내는 중, [saveDraft]는 바로 저장),
-/// 새로 쓰다가 저장을 누르지 않고 나갔다 다시 열면 이어 쓸지 묻는다 (그래서 나갈 때 묻지 않는다).
+/// 새로 쓰다가 저장을 누르지 않고 나갔다 다시 열면 이어 쓸지 묻는다.
 /// 고칠 글을 받는 동안은 [loading].
 ({
   bool editing,
   bool loading,
   int step,
-  int total,
+  List<String> labels,
   bool last,
-  String label,
   ({String hint, TextEditingController input})? field,
   List<BibleChapter>? chapters,
   bool chaptersLoading,
@@ -241,7 +240,7 @@ usePbsWritePage(WidgetRef ref, {int? id}) {
   useListenable(useMemoized(() => Listenable.merge(inputs.values)));
 
   // 읽기 다음에 글 칸들.
-  final total = DevotionType.pbs.sections.length + 1;
+  final labels = ["읽기", for (final s in DevotionType.pbs.sections) s.label];
 
   final section = step.value == 0
       ? null
@@ -254,7 +253,7 @@ usePbsWritePage(WidgetRef ref, {int? id}) {
   // 읽기에서 보여 줄 본문 (소제목 포함). 본문이 바뀔 때만 다시 받는다.
   final reading = usePassageReading(ref, passage.text.trim());
 
-  final last = step.value == total - 1;
+  final last = step.value == labels.length - 1;
 
   Future<void> save() async {
     sending.value = true;
@@ -286,9 +285,8 @@ usePbsWritePage(WidgetRef ref, {int? id}) {
     pickPassage: pickPassage,
     close: close,
     step: step.value,
-    total: total,
+    labels: labels,
     last: last,
-    label: section?.label ?? "읽기",
     field: section == null
         ? null
         : (hint: _hints[section.key]!, input: sections[section.key]!),

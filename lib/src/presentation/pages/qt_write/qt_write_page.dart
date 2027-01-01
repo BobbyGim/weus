@@ -16,10 +16,6 @@ class QtWritePage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final form = useQtWritePage(ref, id: id);
 
-    final text = Theme.of(context).textTheme;
-
-    final colors = Theme.of(context).colorScheme;
-
     final field = form.field;
 
     if (form.done) {
@@ -74,25 +70,7 @@ class QtWritePage extends HookConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 지금 하는 칸 이름(기도 → 읽기 → 관찰 → 묵상 → 적용)과 몇 번째인지(숫자와 막대).
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(form.label, style: text.titleMedium),
-                      ),
-
-                      Text(
-                        "${form.step + 1} / ${form.total}",
-                        style: text.labelMedium!.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: AppSpacing.sm),
-
-                  DevotionStepBar(step: form.step, total: form.total),
+                  DevotionStepBar(step: form.step, labels: form.labels),
 
                   const SizedBox(height: AppSpacing.xl),
 
